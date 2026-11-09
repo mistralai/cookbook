@@ -43,6 +43,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [linear-summarization/README.md](mistral/workflows/linear-summarization/README.md) | workflows, connectors, summarization | Summarize a week of Linear issues with a workflow that reads Linear and writes a weekly summary |
 | [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.md) | agents, MCP, function calling, Java | Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK |
 | [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb) | reasoning | Exploring reasoning efforts. |
+| [malware_file_analyzer.ipynb](mistral/security/malware_file_analyzer.ipynb) | security, function calling | Analyze files for malware via hash lookups on VirusTotal/MalwareBazaar/OTX and a Mistral function-calling verdict |
 
 ## Third Party Tools
 
