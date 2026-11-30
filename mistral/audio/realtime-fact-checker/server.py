@@ -32,7 +32,7 @@ load_dotenv()
 
 EMBEDDING_MODEL = "mistral-embed"
 CHAT_MODEL = "mistral-medium-3.5"
-TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-2602"
+TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-3"
 
 # Below this cosine similarity, a claim is treated as unrelated to anything we know.
 MATCH_THRESHOLD = 0.5
