@@ -112,7 +112,7 @@ Set the names of the models you wish to use.
 ```py
 EMBEDDING_MODEL = "mistral-embed"
 CHAT_MODEL = "mistral-medium-3.5"
-TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-2602"
+TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-3"
 ```
 
 Choose a threshold for [cosine similarity](https://www.ibm.com/think/topics/cosine-similarity).
@@ -707,7 +707,7 @@ the live transcript and each verdict in a little web UI.
   it arrives
 
 **Mistral features used**
-- Real-time audio transcription (`voxtral-mini-transcribe-realtime-2602`)
+- Real-time audio transcription (`voxtral-mini-transcribe-realtime-3`)
 - Chat Completions API (`mistral-medium-3.5`)
 - Embeddings API (`mistral-embed`)
 
