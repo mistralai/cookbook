@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: assistant
+  ai:
+    model:
+      # Only the chat model is used.
+      embedding: none
+      moderation: none
+      ocr: none
+    mistralai:
+      api-key: ${MISTRAL_API_KEY}
+      chat:
+        options:
+          model: mistral-large-4
+          temperature: 0.2
+    mcp:
+      server:
+        name: documents
+        version: 0.1.0
+        type: SYNC
+        protocol: STREAMABLE   # Streamable HTTP, served at /mcp
+
+assistant:
+  mcp:
+    token: ${ASSISTANT_MCP_TOKEN}

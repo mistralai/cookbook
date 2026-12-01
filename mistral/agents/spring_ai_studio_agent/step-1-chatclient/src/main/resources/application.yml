@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: assistant
+  ai:
+    model:
+      # Only the chat model is used.
+      embedding: none
+      moderation: none
+      ocr: none
+    mistralai:
+      api-key: ${MISTRAL_API_KEY}
+      chat:
+        options:
+          model: mistral-large-4
+          temperature: 0.2

@@ -277,6 +277,22 @@ Summarize a week of Linear issues with a workflow that reads Linear and writes a
 
 <div class="cookbook-path">mistral/workflows/linear-summarization/README.md</div>
 
+### [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.qmd)
+
+**Category:** agents, MCP, function calling, Java
+
+Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK
+
+<div class="cookbook-path">mistral/agents/spring_ai_studio_agent/README.md</div>
+
+### [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb)
+
+**Category:** reasoning
+
+Exploring reasoning efforts.
+
+<div class="cookbook-path">mistral/reasoning/reasoning_modes.ipynb</div>
+
 ## Third-party tools
 
 ### [adaptive_rag_mistral.ipynb](third_party/langchain/adaptive_rag_mistral.ipynb)
