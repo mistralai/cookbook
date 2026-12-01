@@ -271,6 +271,6 @@ table.png.pdf
 
 - [Microsoft Agent Framework](https://github.com/microsoft/agent-framework)
 - [Azure AI Foundry documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/)
-- [Mistral on Azure AI Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/models/mistral)
+- [Mistral on Azure AI Foundry](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)
 - [Azure AI Foundry MCP tools](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol?pivots=python)
 - [Azure AI Search vector search](https://learn.microsoft.com/en-us/azure/search/vector-search-overview)
