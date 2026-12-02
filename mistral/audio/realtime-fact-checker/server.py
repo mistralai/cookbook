@@ -39,7 +39,8 @@ MATCH_THRESHOLD = 0.5
 
 # The source of truth. In a real-world scenario, you'd probably want to source facts in advance anyway.
 FACTS = [
-    "Earth's days are getting longer, as our planet's rotation is slowly decreasing by about 1.8 seconds per century",
+    "From 720 BC to AD 2015, Earth's mean solar day lengthened by an average of 1.8 milliseconds per century "
+    "(Stephenson et al., https://doi.org/10.1098/rspa.2016.0404).",
     "Newborn babies can see some intense colors, especially red",
     "France is slightly larger than Spain in total area - about 551,500 km², compared to 505,400 km² for Spain",
     "The Great Wall of China is not visible to the naked eye from the Moon",

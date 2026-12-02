@@ -156,7 +156,8 @@ for speed, you'd probably want to source such facts in advance.
 
 ```py
 FACTS = [
-    "Earth's days are getting longer, as our planet's rotation is slowly decreasing by about 1.8 seconds per century",
+    "From 720 BC to AD 2015, Earth's mean solar day lengthened by an average of 1.8 milliseconds per century "
+    "(Stephenson et al., https://doi.org/10.1098/rspa.2016.0404).",
     "Newborn babies can see some intense colors, especially red",
     "France is slightly larger than Spain in total area - about 551,500 km², compared to 505,400 km² for Spain",
     "The Great Wall of China is not visible to the naked eye from the Moon",
@@ -473,7 +474,7 @@ updated transcription or a new fact-check for you to display.
 Open up the `app.js` file you made earlier and add the following code.
 
 Change this constant to buffer more or less audio. Lower values mean less latency,
-but can also cause some audio to get lost. 
+but can also cause some audio to get lost.
 ```js
 const CHUNK_MS = 200; // how much audio buffered client-side before sending
 ```
