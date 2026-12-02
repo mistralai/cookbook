@@ -46,7 +46,9 @@ FACTS = [
     "The Great Wall of China is not visible to the naked eye from the Moon",
     "An octopus has three hearts: two pump blood through the gills, and one pumps it through the rest of the body",
     "The capital of New York State is Albany",
-    "Noodles originated in China"
+    "Noodles originated in China",
+    "La tour Eiffel a été construite pour l'Exposition universelle de 1889, à Paris",
+    "Botanisch gesehen ist die Banane eine Beere"
 ]
 
 SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+")
@@ -125,8 +127,9 @@ async def judge_assertion(assertion: str, fact: str) -> dict:
                     'If you use "unknown", don\'t mention the irrelevant known fact in your reasoning. '
                     'Never say "the known fact" or "the context" in your reasoning, since the reader '
                     'won\'t know what that means - when the known fact confirms or denies the claim. '
-                    'If the known fact does relate to the claim, mention the known fact!'
+                    'If the known fact does relate to the claim, mention the known fact! '
                     "You're then free to elaborate on the fact based on your own knowledge."
+                    " Write the reasoning in the same language as the claim, even if the known fact is in another language."
                 )
             },
             {"role": "user", "content": f"Claim: {assertion}\n\nKnown fact: {fact}"},
