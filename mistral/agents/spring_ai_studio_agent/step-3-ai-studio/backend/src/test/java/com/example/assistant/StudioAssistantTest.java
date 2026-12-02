@@ -15,7 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-/** Replays AI Studio's answers: a session with a first turn, then a second turn in the same session. */
+/** Replays Studio's answers: a session with a first turn, then a second turn in the same session. */
 class StudioAssistantTest {
 
     private static final String API = "https://api.example.test/v2/agents";

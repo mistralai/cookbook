@@ -16,7 +16,7 @@ public class McpToolsConfig {
         return MethodToolCallbackProvider.builder().toolObjects(documents).build();
     }
 
-    /** Requires the bearer token on /mcp only; the front-end's /api routes keep the application's own security. */
+    /** Requires the bearer token on /mcp only; the /api routes keep the application's own security. */
     @Bean
     FilterRegistrationBean<BearerTokenFilter> mcpTokenFilter(@Value("${assistant.mcp.token}") String token) {
         var registration = new FilterRegistrationBean<>(new BearerTokenFilter(token));

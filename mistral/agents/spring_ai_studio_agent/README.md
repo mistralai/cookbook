@@ -1,22 +1,20 @@
-# Move a Spring AI agent to Mistral AI Studio
+# Move a Spring AI agent to Mistral Studio
 
-Build a conversational agent with Spring AI's `ChatClient`, publish its tools with an MCP server, then run the same agent in Mistral AI Studio.
+Build a conversational agent with [Spring AI](https://spring.io/projects/spring-ai)'s `ChatClient`, publish its tools with an MCP server, then run the same agent in Mistral Studio.
 
-*Guillaume Desforges, [@GuillaumeDesforges](https://github.com/GuillaumeDesforges), Mistral AI*
+*Guillaume Desforges, [@GuillaumeDesforges](https://github.com/GuillaumeDesforges), Mistral*
 
-> The Mistral Agents SDK (`mistralai-agents`) is in public preview. Step 3 calls `/v2/agents` session routes that the Python SDK uses but that the public API reference doesn't describe yet. They may change.
+> Managed agents and the Mistral Agents SDK (`mistralai-agents`) are in public preview. Their API and behavior can change during the preview.
 
-You start with an agent inside a Spring Boot back-end, then move it to Mistral AI Studio while keeping its tools.
+You start with an agent inside a Spring Boot backend, then move it to Mistral Studio while keeping its tools.
 
-In step 1, you create the agent with Spring AI's `ChatClient`. It calls Mistral Large 4 and Java methods annotated with `@Tool`. In step 2, you publish these methods with an MCP server, so that other agents can call them. In step 3, you define the agent with the Mistral Agents SDK, and it runs in Mistral AI Studio. The back-end calls it as a service, and the agent calls the tools over MCP.
-
-You write the tools once. What changes from one step to the next is where the agent loop runs: first inside the back-end's HTTP request, then in a session that Mistral AI Studio stores and traces. A configuration property switches between the two, so you can roll back at any time.
+You write the tools once. What changes from one step to the next is where the agent loop runs: first inside the backend's HTTP request, then in a session that Mistral Studio stores and traces. A configuration property switches between the two, so you can roll back at any time.
 
 ## The example application
 
 The example application holds a small catalogue of documents, and the agent has two tools: search documents by keyword, and read a document. In your own application, the tools call your business services. The agent answers questions such as "Which documents are about the network?", then "Which one is the latest?", because it remembers the previous question.
 
-The back-end exposes the agent through a single route, `POST /api/chat`. Its contract stays the same in all three steps, so the client that calls it doesn't change:
+The backend exposes the agent through a single route, `POST /api/chat`. Its contract stays the same in all three steps, so the client that calls it doesn't change:
 
 ```http
 POST /api/chat
@@ -28,13 +26,15 @@ Content-Type: application/json
 {"conversationId": "8aef69f6-…", "answer": "Two documents are about the network: …"}
 ```
 
-The back-end assigns a `conversationId` to the first message. The client sends it back with the next messages, and the back-end uses it to find the conversation's history.
+The backend assigns a `conversationId` to the first message. The client sends it back with the next messages, and the backend uses it to find the conversation's history.
 
 The code has three Maven projects, one per step, in this folder. Each one runs on its own and builds on the previous one:
 
-- `step-1-chatclient/`: the agent runs in the back-end with the `ChatClient`
-- `step-2-mcp-server/`: the same back-end also publishes its tools on an MCP server at `/mcp`
-- `step-3-ai-studio/`: the agent definition (`agent/`) and the back-end that calls it in Mistral AI Studio (`backend/`)
+- `step-1-chatclient/`: the agent runs in the backend with the `ChatClient`
+- `step-2-mcp-server/`: the same backend also publishes its tools on an MCP server at `/mcp`
+- `step-3-ai-studio/`: the agent definition (`agent/`) and the backend that calls it in Studio (`backend/`)
+
+You don't type any code. Each step folder is a complete project, ready to run. The snippets in this cookbook show the key parts of these projects, and link to the full files.
 
 ## Prerequisites
 
@@ -42,16 +42,23 @@ To complete this cookbook, you will need:
 
 - Java 21 and Maven 3.9
 - Python 3.12 to 3.14 and [uv](https://docs.astral.sh/uv/), for step 3 only
-- A Mistral account and API key, in a workspace with access to Mistral AI Studio agents for step 3
-- `curl` and `openssl`, to call the back-end and create a token
+- A Mistral account to [create an API key](https://console.mistral.ai/api-keys), in a workspace with access to Studio agents for step 3
+- Git, `curl`, and `openssl`, to get the code, call the backend, and create a token
 
 ## Environment setup
 
-Run every command in this cookbook from this folder, `mistral/agents/spring_ai_studio_agent`.
+Set up the code and the environment variables once. Every step reuses them.
 
 ### Install
 
-Maven downloads the Java dependencies on the first build. uv installs the Mistral Agents SDK in step 3. Check that the tests pass; they need neither an API key nor network access to Mistral:
+Clone the cookbook repository and go to this cookbook's folder, `spring_ai_studio_agent`. Open every terminal you use in this cookbook in this folder. Each later `cd` moves from where that terminal is:
+
+```bash
+git clone https://github.com/mistralai/cookbook.git
+cd cookbook/mistral/agents/spring_ai_studio_agent
+```
+
+Maven downloads the Java dependencies on the first build, and uv installs the Mistral Agents SDK in step 3. Check that the tests pass. They need neither an API key nor network access to Mistral:
 
 ```bash
 (cd step-1-chatclient && mvn test)
@@ -59,45 +66,38 @@ Maven downloads the Java dependencies on the first build. uv installs the Mistra
 (cd step-3-ai-studio/backend && mvn test)
 ```
 
+Each project ends with `Tests run: …, Failures: 0, Errors: 0` and `BUILD SUCCESS`.
+
 ### Required environment variables
 
 To complete this cookbook, you'll need a Mistral API key. In [Studio](https://console.mistral.ai), navigate to the [API keys section](https://console.mistral.ai/home?profile_dialog=api-keys) and create a new API key.
 
-Spring Boot reads the key from the environment. Export it in each terminal you use:
+Create a `.env` at the root of your project, the `spring_ai_studio_agent` folder, and add your Mistral API key. Steps 2 and 3 also need a token that protects the MCP server, and the header that the agent sends with it:
 
-```bash
-export MISTRAL_API_KEY=your-mistral-api-key
+```
+MISTRAL_API_KEY=your-mistral-api-key
+ASSISTANT_MCP_TOKEN=your-mcp-token
+DOCUMENTS_MCP_AUTH="Bearer ${ASSISTANT_MCP_TOKEN}"
 ```
 
-Steps 2 and 3 also need a token that protects the MCP server. Create one and export it in each terminal:
+Replace `your-mcp-token` with a random value, such as the output of `openssl rand -hex 32`. Keep the quotes on the last line, because its value contains a space. The cookbook's `.gitignore` keeps `.env` out of Git.
 
-```bash
-export ASSISTANT_MCP_TOKEN=$(openssl rand -hex 32)
-```
+Each step loads this file itself, so you don't export anything:
 
-### Tested versions
+- The Spring Boot projects import it in their `application.yml`, with `spring.config.import`.
+- `check-mcp.sh`, in step 2, reads it before it calls the MCP server.
+- The agent, in step 3, gets it from `uv run --env-file`.
 
-This cookbook was tested with the following versions:
+A variable set in your shell takes precedence over the file.
 
-| Component | Version |
-|---|---|
-| Java | 21 |
-| Spring Boot | 4.2.0 |
-| Spring AI | 2.1.0 |
-| MCP Java SDK | 2.2.0, brought in by Spring AI |
-| Mistral Agents SDK (`mistralai-agents`) | 1.1.3, in public preview |
-| Model | `mistral-large-4` (Mistral Large 4) |
+## Step 1: Create the agent with the ChatClient
 
-Mistral Large 4 returns reasoning blocks with its answer. The Mistral client of Spring AI 2.1 reads them. The one in Spring AI 1.1 fails on these answers with `The content is not a string!`. Spring AI 2.x requires Spring Boot 4. Spring AI 2.1 also brings session memory, which replaces `ChatMemory`.
-
-## Step 1: create the agent with the ChatClient
-
-In this step, the agent runs inside the Spring back-end, during the user's request:
+In this step, the agent runs inside the Spring backend, during the user's request:
 
 ```mermaid
 flowchart LR
     client[Client] -- "HTTP /api/chat" --> backend
-    subgraph backend[Spring back-end]
+    subgraph backend[Spring backend]
         api["/api/chat"] --> chatclient["ChatClient: agent loop, history"]
         chatclient --> tools["@Tool methods → services"]
     end
@@ -108,7 +108,7 @@ Spring AI's `ChatClient` sends the message to the model, with the description of
 
 ### Add the dependencies
 
-The Spring AI BOM sets the versions. You need three dependencies: the Mistral model and the two session memory modules. See [`step-1-chatclient/pom.xml`](step-1-chatclient/pom.xml) for the full file:
+The project uses Spring Boot 4.2 and Spring AI 2.1, and the Spring AI BOM sets the versions. It needs three dependencies: the Mistral model and the two session memory modules. See [`step-1-chatclient/pom.xml`](step-1-chatclient/pom.xml) for the full file:
 
 ```xml
 <!-- The Mistral chat model behind the ChatClient -->
@@ -170,10 +170,10 @@ Keep these points in mind when you write tools:
 
 ### Create the agent
 
-The rest of the back-end sees the agent only through a one-method interface. In step 3, you change its implementation without touching the API:
+The rest of the backend sees the agent only through a one-method interface. In step 3, you change its implementation without touching the API:
 
 ```java
-/** The conversational agent, as the rest of the back-end sees it: one answer per user message. */
+/** The conversational agent, as the rest of the backend sees it: one answer per user message. */
 public interface Assistant {
 
     String reply(String conversationId, String message);
@@ -252,12 +252,15 @@ public class ChatController {
 }
 ```
 
-`AssistantApplication` is a standard `@SpringBootApplication` class. The configuration sets the model and reads the API key from the environment:
+`AssistantApplication` is a standard `@SpringBootApplication` class. The configuration imports the `.env` file, sets the model, and reads the API key:
 
 ```yaml
 spring:
   application:
     name: assistant
+  config:
+    # The cookbook's .env file, read as properties; variables set in the shell take precedence.
+    import: optional:file:../.env[.properties]
   ai:
     model:
       # Only the chat model is used.
@@ -274,14 +277,14 @@ spring:
 
 ### Run the application
 
-Start the back-end. It listens on `http://localhost:8080`:
+In a first terminal, in the `spring_ai_studio_agent` folder, start the backend. It listens on `http://localhost:8080`:
 
 ```bash
 cd step-1-chatclient
 mvn spring-boot:run
 ```
 
-In another terminal, send a first message without a `conversationId`. Then ask a follow-up question in the same conversation, with the `conversationId` of the first answer:
+Open a second terminal in the `spring_ai_studio_agent` folder. Send a first message without a `conversationId`. Then ask a follow-up question in the same conversation, with the `conversationId` of the first answer:
 
 ```bash
 curl -s localhost:8080/api/chat -H 'Content-Type: application/json' \
@@ -309,20 +312,20 @@ The second answer builds on the first, because the model received the conversati
 
 ### Test without a key or network
 
-In [`ChatClientAssistantTest.java`](step-1-chatclient/src/test/java/com/example/assistant/ChatClientAssistantTest.java), a scripted model replaces the Mistral API. It first asks for a `search_documents` call, then answers. The test checks that the tool runs in the process, and that the follow-up question sends the history:
+In [`ChatClientAssistantTest.java`](step-1-chatclient/src/test/java/com/example/assistant/ChatClientAssistantTest.java), a scripted model replaces the Mistral API. It first asks for a `search_documents` call, then answers. The test checks that the tool runs in the process, and that the follow-up question sends the history. Run it from the second terminal:
 
 ```bash
-mvn test
+(cd step-1-chatclient && mvn test)
 ```
 
-## Step 2: publish the tools over MCP
+## Step 2: Publish the tools over MCP
 
-In this step, the back-end keeps its `ChatClient` and also publishes its tools on an MCP server:
+In this step, the backend keeps its `ChatClient` and also publishes its tools on an MCP server:
 
 ```mermaid
 flowchart LR
     client["Client (unchanged)"] -- "HTTP /api/chat" --> backend
-    subgraph backend[Spring back-end]
+    subgraph backend[Spring backend]
         api["/api/chat"] --> chatclient[ChatClient]
         chatclient --> tools["@Tool methods → services"]
         mcp["New: MCP server /mcp"] --> tools
@@ -330,13 +333,13 @@ flowchart LR
     chatclient -- HTTP --> mistral["Mistral API<br/>Mistral Large 4"]
 ```
 
-An agent that runs in Mistral AI Studio can't call the back-end's Java methods. It needs an MCP server. The Model Context Protocol (MCP) is the standard protocol an agent uses to discover and call a server's tools. In this step, you add this server to the back-end from step 1, on the `/mcp` route. It uses Streamable HTTP, the current remote transport of MCP.
+An agent that runs in Studio can't call the backend's Java methods. It needs an MCP server. The Model Context Protocol (MCP) is the standard protocol an agent uses to discover and call a server's tools. In this step, you add this server to the backend from step 1, on the `/mcp` route. It uses Streamable HTTP, the current remote transport of MCP.
 
 This step adds one dependency, one configuration class, an authentication filter, and a few lines of YAML. The service and its annotations, the `ChatClient` agent, and the `/api/chat` route don't change.
 
 ### Add the MCP starter
 
-Add this starter to the `pom.xml` from step 1. For a reactive application, use `spring-ai-starter-mcp-server-webflux` instead:
+The step 2 `pom.xml` adds this starter to the one from step 1. For a reactive application, use `spring-ai-starter-mcp-server-webflux` instead:
 
 ```xml
 <!-- Step 2: the MCP server, on Spring MVC, which publishes the same tools over HTTP -->
@@ -360,7 +363,7 @@ public class McpToolsConfig {
         return MethodToolCallbackProvider.builder().toolObjects(documents).build();
     }
 
-    /** Requires the bearer token on /mcp only; the front-end's /api routes keep the application's own security. */
+    /** Requires the bearer token on /mcp only; the /api routes keep the application's own security. */
     @Bean
     FilterRegistrationBean<BearerTokenFilter> mcpTokenFilter(@Value("${assistant.mcp.token}") String token) {
         var registration = new FilterRegistrationBean<>(new BearerTokenFilter(token));
@@ -376,7 +379,7 @@ In production, replace this filter with the application's security, such as Spri
 
 ### Configure the server
 
-Add the `spring.ai.mcp.server` block to `application.yml`, and the token expected on `/mcp`, read from `ASSISTANT_MCP_TOKEN`:
+The step 2 `application.yml` adds the `spring.ai.mcp.server` block, and the token expected on `/mcp`, read from `ASSISTANT_MCP_TOKEN`:
 
 ```yaml
 spring:
@@ -395,18 +398,17 @@ assistant:
 
 ### Check the server
 
-Start the back-end, with `ASSISTANT_MCP_TOKEN` exported:
+In the first terminal, stop the step 1 backend with Ctrl+C, then start the step 2 backend:
 
 ```bash
-cd step-2-mcp-server
+cd ../step-2-mcp-server
 mvn spring-boot:run
 ```
 
-In another terminal, with the same `ASSISTANT_MCP_TOKEN`, run [`check-mcp.sh`](step-2-mcp-server/check-mcp.sh). The script acts as an MCP client: it opens a session, lists the tools, and calls one. It then checks that the server refuses a request without the token:
+In the second terminal, still in the `spring_ai_studio_agent` folder, run [`check-mcp.sh`](step-2-mcp-server/check-mcp.sh). The script reads `ASSISTANT_MCP_TOKEN` from `.env` and acts as an MCP client: it opens a session, lists the tools, and calls one. It then checks that the server refuses a request without the token:
 
 ```bash
-cd step-2-mcp-server
-./check-mcp.sh
+./step-2-mcp-server/check-mcp.sh
 ```
 
 The server returns the two tools, with the descriptions and schemas derived from the annotations, then the search result. This output is abridged:
@@ -428,10 +430,10 @@ Nothing changes on `/api/chat`. The `ChatClient` still calls the methods directl
 
 ### Test the MCP server
 
-[`McpServerTest.java`](step-2-mcp-server/src/test/java/com/example/assistant/McpServerTest.java) starts the application, then calls the tools with the MCP Java client, with and without the right token:
+[`McpServerTest.java`](step-2-mcp-server/src/test/java/com/example/assistant/McpServerTest.java) starts the application, then calls the tools with the MCP Java client, with and without the right token. Run it from the second terminal:
 
 ```bash
-mvn test
+(cd step-2-mcp-server && mvn test)
 ```
 
 ### Follow good practices for MCP tools
@@ -439,36 +441,36 @@ mvn test
 Keep these rules in mind when you publish tools for remote agents:
 
 - **One tool per atomic operation.** Each tool call has its own request and its own transaction. An operation that must be atomic must fit in a single tool.
-- **Idempotent tools.** Mistral AI Studio doesn't replay a tool call that a failure interrupted. A tool with side effects can still run twice. Write it so that a second run has no effect.
+- **Idempotent tools.** Studio doesn't replay a tool call that a failure interrupted. A tool with side effects can still run twice. Write it so that a second run has no effect.
 - **`@Tool` rather than `@McpTool`.** `@Tool` serves both the `ChatClient` and the MCP server, and the service doesn't depend on MCP. Keep `@McpTool` for tools that need MCP-specific features, such as the request context.
 
-## Step 3: run the agent in Mistral AI Studio
+## Step 3: Run the agent in Studio
 
-In this step, the back-end calls the agent in Mistral AI Studio, and the agent calls back the back-end's tools over MCP:
+In this step, the backend calls the agent in Studio, and the agent calls back the backend's tools over MCP:
 
 ```mermaid
 flowchart LR
     client["Client (unchanged)"] -- "HTTP /api/chat" --> backend
-    subgraph backend[Spring back-end]
+    subgraph backend[Spring backend]
         api["/api/chat"] --> studioclient["New: agent client"]
         mcp["MCP server /mcp"] --> tools["@Tool methods → services"]
     end
-    subgraph studio[Mistral AI Studio]
+    subgraph studio[Mistral Studio]
         agent["Agent documents-assistant<br/>durable sessions, traces<br/>Mistral Large 4"]
     end
     studioclient -- "sessions API" --> agent
     agent -- MCP --> mcp
 ```
 
-An HTTP request is a poor fit for long tasks, for tasks that chain many tool calls, and for tasks that must survive a restart. In Mistral AI Studio, you define the agent once: its model, its instructions, and its tools. Each conversation becomes a session that Mistral stores, and each call to the model or to a tool is traced in it. A turn that a failure interrupts usually resumes from its last completed step.
+An HTTP request is a poor fit for long tasks, for tasks that chain many tool calls, and for tasks that must survive a restart. In Studio, you define the agent once: its model, its instructions, and its tools. Each conversation becomes a session that Mistral stores, and each call to the model or to a tool is traced in it. A turn that a failure interrupts usually resumes from its last completed step.
 
-You define the agent in Python with the Mistral Agents SDK. It runs in a worker, either on your machines with `agents serve`, or on Mistral's infrastructure with `agents deploy`. The agent calls the tools through the MCP server from step 2. The Java back-end calls the agent as a service: it opens a session, sends the message, and reads the answer.
+You define the agent in Python with the Mistral Agents SDK. It runs in a worker, either on your machines with `agents serve`, or on Mistral's infrastructure with `agents deploy`. The agent calls the tools through the MCP server from step 2. The Java backend calls the agent as a service: it opens a session, sends the message, and reads the answer.
 
-This step adds a small Python project that defines the agent, a Java class that calls it, and a property that picks between the `ChatClient` and the Mistral AI Studio agent. The service and its tools, the MCP server, and the `/api/chat` route don't change.
+This step adds a small Python project that defines the agent, a Java class that calls it, and a property that picks between the `ChatClient` and the Studio agent. The service and its tools, the MCP server, and the `/api/chat` route don't change.
 
 ### Define the agent
 
-The agent's project has two files, in an `agent/` folder next to the back-end. [`pyproject.toml`](step-3-ai-studio/agent/pyproject.toml) pins the SDK and names the entry point:
+The agent's project has two files, in an `agent/` folder next to the backend. [`pyproject.toml`](step-3-ai-studio/agent/pyproject.toml) pins the SDK and names the entry point:
 
 ```toml
 [project]
@@ -502,7 +504,7 @@ agent = agents.Agent(
     ),
     mcps={
         "documents": agents.RemoteMCP(
-            # The back-end's MCP server, as the worker that runs the agent reaches it.
+            # The backend's MCP server, as the worker that runs the agent reaches it.
             url=os.environ.get("DOCUMENTS_MCP_URL", "http://localhost:8080/mcp"),
             namespace="documents",
             # The NAME of the environment variable that holds "Bearer <token>", never the token itself.
@@ -515,18 +517,17 @@ agent = agents.Agent(
 Here's what each part does:
 
 - The instructions are the same as the `ChatClient`'s, so that the agent behaves the same way.
-- `RemoteMCP` declares the back-end's MCP server. The worker connects to it, so the worker must be able to reach this address.
+- `RemoteMCP` declares the backend's MCP server. The worker connects to it, so the worker must be able to reach this address.
 - `auth_header_env_vars` gives the *name* of the environment variable that holds the `Authorization` header. The token never appears in the code.
 
 ### Try the agent locally
 
-Start the back-end from step 2 and keep it running. In another terminal, `agents info` checks the agent's definition and reports missing variables. `agents chat` then runs the agent locally, and the agent reaches the MCP server on `localhost`:
+Keep the step 2 backend running in the first terminal. In the second terminal, go to the agent's folder. `--env-file ../../.env` passes the `.env` file to the agent, including `MISTRAL_API_KEY` and `DOCUMENTS_MCP_AUTH`. `agents info` checks the agent's definition and reports missing variables. `agents chat` then runs the agent locally, and the agent reaches the MCP server on `localhost`:
 
 ```bash
 cd step-3-ai-studio/agent
-export DOCUMENTS_MCP_AUTH="Bearer $ASSISTANT_MCP_TOKEN"
-uv run agents info
-uv run agents chat -m "Which documents are about the network?"
+uv run --env-file ../../.env agents info
+uv run --env-file ../../.env agents chat -m "Which documents are about the network?"
 ```
 
 The output shows the tool calls, then the answer:
@@ -551,26 +552,26 @@ Two documents are about the network:
 
 ### Serve the agent with agents serve
 
-`agents serve` starts a worker on your machine and registers the agent in your Mistral AI Studio workspace. Mistral stores the sessions, serves the model, and traces each turn. The worker runs the agent loop and the MCP calls from your network, so the MCP server can stay internal:
+`agents serve` starts a worker on your machine and registers the agent in your Studio workspace. Mistral stores the sessions, serves the model, and traces each turn. The worker runs the agent loop and the MCP calls from your network, so the MCP server can stay internal. Start it in the second terminal, still in `step-3-ai-studio/agent`:
 
 ```bash
-uv run agents serve
+uv run --env-file ../../.env agents serve
 # ✓ Agent documents-assistant is serving on agents-sdk-documents-assistant
 #   Debug: https://console.mistral.ai/managed-agents/<agent id>/sessions
 ```
 
-In the Mistral AI Studio console, you see the agent, its sessions, and the details of each turn's calls.
+In the Studio console, you see the agent, its sessions, and the details of each turn's calls.
 
-### Call the agent from the back-end
+### Call the agent from the backend
 
-On the Java side, a new implementation of `Assistant` replaces the `ChatClient`. It opens a Mistral AI Studio session per conversation, and starts a turn per message. This excerpt shows how it starts a turn; see [`StudioAssistant.java`](step-3-ai-studio/backend/src/main/java/com/example/assistant/StudioAssistant.java) for the full class, including how it reads the answer:
+On the Java side, a new implementation of `Assistant` replaces the `ChatClient`. It opens a Studio session per conversation, and starts a turn per message. This excerpt shows how it starts a turn; see [`StudioAssistant.java`](step-3-ai-studio/backend/src/main/java/com/example/assistant/StudioAssistant.java) for the full class, including how it reads the answer:
 
 ```java
 @Component
 @ConditionalOnProperty(name = "assistant.mode", havingValue = "studio")
 public class StudioAssistant implements Assistant {
 
-    /** Where a conversation stands in AI Studio: its session, and how far its events were read. */
+    /** Where a conversation stands in Studio: its session, and how far its events were read. */
     private record Conversation(String sessionId, String cursor) {}
 
     // ...
@@ -592,7 +593,7 @@ public class StudioAssistant implements Assistant {
             conversation = new Conversation(started.at("/agent_session/agent_session_id").asString(), null);
             turnId = started.at("/initial_turn/id").asString();
         } else {
-            // Next messages: a new turn in the same session; AI Studio keeps the history.
+            // Next messages: a new turn in the same session; Studio keeps the history.
             JsonNode turn = http.post().uri("/sessions/{id}/turn/start", conversation.sessionId())
                     .body(Map.of(
                             "idempotency_key", UUID.randomUUID().toString(),
@@ -611,15 +612,15 @@ The class calls three routes of the Mistral API, under `https://api.mistral.ai/v
 | Route | Purpose |
 |---|---|
 | `POST /sessions` | Opens a session with the named agent, and starts its first turn with the user's message. Returns the session ID and the turn ID. |
-| `POST /sessions/{id}/turn/start` | Starts a new turn in an existing session: the follow-up question. Mistral AI Studio gives the history to the model itself. |
+| `POST /sessions/{id}/turn/start` | Starts a new turn in an existing session: the follow-up question. Studio gives the history to the model itself. |
 | `GET /sessions/{id}/events/history` | Reads the session's events from a cursor. The turn's `turn_terminated` event holds the final answer in `termination.output`. |
 
-These routes are the ones the Mistral Agents SDK for Python 1.1.3 uses. The public API reference doesn't describe them yet, and the SDK is in public preview, so they may change. If they do, only this class needs updating.
+These are the routes that the Mistral Agents SDK for Python 1.1.3 calls. If they change, only this class needs updating.
 
 Keep the `ChatClient` implementation during the transition. An annotation makes each implementation conditional, and the `assistant.mode` property picks which one to load:
 
 ```java
-/** The agent runs inside the back-end: Spring AI's ChatClient calls the model and the tools within the request. */
+/** The agent runs inside the backend: Spring AI's ChatClient calls the model and the tools within the request. */
 @Component
 @ConditionalOnProperty(name = "assistant.mode", havingValue = "chat-client", matchIfMissing = true)
 public class ChatClientAssistant implements Assistant {
@@ -631,7 +632,7 @@ The configuration adds `assistant.mode`, read from `ASSISTANT_MODE`, and the age
 assistant:
   mcp:
     token: ${ASSISTANT_MCP_TOKEN}
-  # Step 3: chat-client runs the agent in this back-end; studio calls the agent in Mistral AI Studio.
+  # Step 3: chat-client runs the agent in this backend; studio calls the agent in Mistral Studio.
   mode: ${ASSISTANT_MODE:chat-client}
   studio:
     agent-name: documents-assistant
@@ -640,29 +641,23 @@ assistant:
 The `pom.xml` adds Spring's HTTP client:
 
 ```xml
-<!-- Step 3: the HTTP client that calls the agent in Mistral AI Studio -->
+<!-- Step 3: the HTTP client that calls the agent in Mistral Studio -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-restclient</artifactId>
 </dependency>
 ```
 
-### Run the back-end and the agent
+### Run the backend and the agent
 
-Start the back-end in `studio` mode, and the agent's worker next to it, with the same `ASSISTANT_MCP_TOKEN` in both terminals:
+Keep the worker running in the second terminal. In the first terminal, stop the step 2 backend with Ctrl+C, then start the step 3 backend in `studio` mode. It serves the same MCP server on the same port, so the worker reaches the tools again:
 
 ```bash
-# terminal 1: the back-end, which calls the agent in Mistral AI Studio
-cd step-3-ai-studio/backend
+cd ../step-3-ai-studio/backend
 ASSISTANT_MODE=studio mvn spring-boot:run
-
-# terminal 2: the agent's worker, which calls the back-end's MCP server
-cd step-3-ai-studio/agent
-export DOCUMENTS_MCP_AUTH="Bearer $ASSISTANT_MCP_TOKEN"
-uv run agents serve
 ```
 
-Send the same requests as in step 1:
+Open a third terminal in the `spring_ai_studio_agent` folder, and send the same requests as in step 1:
 
 ```bash
 curl -s localhost:8080/api/chat -H 'Content-Type: application/json' \
@@ -686,14 +681,14 @@ The answers have the same shape as in step 1, and the model's wording varies fro
 }
 ```
 
-The first answer took about a minute, including the session's creation, the discovery of the MCP tools, and the tool calls. The follow-up question took about ten seconds. To go back to the behavior of step 1, restart the back-end with `ASSISTANT_MODE=chat-client`.
+The first answer took about a minute, including the session's creation, the discovery of the MCP tools, and the tool calls. The follow-up question took about ten seconds. To go back to the behavior of step 1, restart the backend with `ASSISTANT_MODE=chat-client`.
 
 ### Test without network
 
-In [`StudioAssistantTest.java`](step-3-ai-studio/backend/src/test/java/com/example/assistant/StudioAssistantTest.java), a mock server replays Mistral AI Studio's responses. It opens a session with a first turn, then serves a second turn in the same session. The test reads the second turn from the first one's cursor:
+In [`StudioAssistantTest.java`](step-3-ai-studio/backend/src/test/java/com/example/assistant/StudioAssistantTest.java), a mock server replays Studio's responses. It opens a session with a first turn, then serves a second turn in the same session. The test reads the second turn from the first one's cursor. Run it from the third terminal:
 
 ```bash
-mvn test
+(cd step-3-ai-studio/backend && mvn test)
 ```
 
 ### Deploy the agent with agents deploy
@@ -702,39 +697,43 @@ With `agents deploy`, Mistral builds an image of the agent's project and runs it
 
 1. Publish `/mcp` at a public HTTPS address, behind the application's gateway or reverse proxy. Protect it with a token or OAuth2, and open only this route.
 2. Pass this address to `RemoteMCP` through the `DOCUMENTS_MCP_URL` variable, in place of the default `http://localhost:8080/mcp`.
-3. In Mistral AI Studio, store `Bearer <token>` as a workspace secret named `documents-mcp-auth`, and bind it to the variable that `RemoteMCP` reads.
+3. In Studio, store `Bearer <token>` as a workspace secret named `documents-mcp-auth`, and bind it to the variable that `RemoteMCP` reads.
 
-`agents deploy` builds the version pushed to the Git repository, not your local files. Commit and push the agent's project before you deploy it:
+`agents deploy` builds the version pushed to the Git repository, not your local files. Work from a repository you can push to, such as your fork of this one. In the second terminal, stop the worker with Ctrl+C. Still in `step-3-ai-studio/agent`, commit and push the agent's project, then deploy it:
 
 ```bash
-cd step-3-ai-studio/agent
-git add pyproject.toml uv.lock main.py && git commit -m "Deploy the documents assistant" && git push
-uv run agents deploy --secret-binding DOCUMENTS_MCP_AUTH=secret:workspace:documents-mcp-auth
-uv run agents logs documents-assistant --follow
+git add pyproject.toml uv.lock main.py
+git commit -m "Deploy the documents assistant"
+git push
+uv run --env-file ../../.env agents deploy --secret-binding DOCUMENTS_MCP_AUTH=secret:workspace:documents-mcp-auth
+uv run --env-file ../../.env agents logs documents-assistant --follow
 ```
 
-The back-end doesn't change, because it calls the agent by name.
+The backend doesn't change, because it calls the agent by name.
 
 To try it from your machine, a temporary tunnel such as `cloudflared tunnel --url http://localhost:8080` can serve as the public address. Close it right after. If the MCP server must not be exposed, run `agents serve` on a server inside the application's network instead. The MCP calls then stay in that network.
 
 ## Clean up
 
-Stop the worker with Ctrl+C, then remove the agent from your workspace:
+Stop the backend and the worker with Ctrl+C, and close the tunnel if you opened one. `agents shutdown` doesn't stop a local worker, so stop it first.
+
+Then delete the agent from Studio. In the second terminal, still in `step-3-ai-studio/agent`, run `agents shutdown`. It asks for confirmation, shuts the agent down permanently in your workspace, and deletes the deployment that `agents deploy` created:
 
 ```bash
-cd step-3-ai-studio/agent
-uv run agents shutdown documents-assistant
+uv run --env-file ../../.env agents shutdown documents-assistant
 ```
+
+If you created the `documents-mcp-auth` workspace secret, delete it in Studio too.
 
 ## Next steps
 
 These changes take the example further toward production:
 
-- **Long tasks.** The session goes on in Mistral AI Studio even when the back-end stops waiting. For a long task, return the turn ID right away, and let the client ask for the answer later, from any back-end instance.
+- **Long tasks.** The session goes on in Studio even when the backend stops waiting. For a long task, return the turn ID right away, and let the client ask for the answer later, from any backend instance.
 - **Mapping conversations to sessions.** The example keeps this mapping in memory. In production, store it in the application's database, with the read cursor.
 - **Identity.** Here, the MCP server recognizes the agent by its token, and the agent acts with a service identity. For the agent to act on the user's behalf, pass the user's identity through to the tool call.
 - **Approvals.** A Mistral Agents SDK permission policy can require an approval before some tool calls. The turn then waits for the decision, even when the application is closed.
-- **Removing the `ChatClient`.** Once every use case runs in Mistral AI Studio, delete `ChatClientAssistant`, the session memory, and the `assistant.mode` property. The back-end keeps the MCP server and the agent client.
+- **Removing the `ChatClient`.** Once every use case runs in Studio, delete `ChatClientAssistant`, the session memory, and the `assistant.mode` property. The backend keeps the MCP server and the agent client.
 
 ## Sources
 
@@ -753,6 +752,7 @@ Mistral:
 - [Agents overview](https://docs.mistral.ai/studio/agents/overview)
 - [Connectors and MCP](https://docs.mistral.ai/studio/agents/reference/connectors-and-mcp)
 - [Sessions](https://docs.mistral.ai/studio/agents/learn/sessions)
+- [Session and Turn reference](https://docs.mistral.ai/studio/agents/reference/session-and-turn)
 - [Where agents run](https://docs.mistral.ai/studio/agents/learn/where-it-runs)
 - [agents serve](https://docs.mistral.ai/studio/agents/learn/where-it-runs/serve)
 - [agents deploy](https://docs.mistral.ai/studio/agents/learn/where-it-runs/deploy)
@@ -765,19 +765,19 @@ MCP:
 
 ## Summary
 
-This cookbook moved a conversational agent from Spring AI's `ChatClient`, inside a Spring Boot back-end, to an agent that runs in Mistral AI Studio, without rewriting its tools or changing the back-end's chat API.
+This cookbook moved a conversational agent from Spring AI's `ChatClient`, inside a Spring Boot backend, to an agent that runs in Mistral Studio, without rewriting its tools or changing the backend's chat API.
 
 What you built:
 
-- A Spring Boot back-end with an agent built on the `ChatClient`, `@Tool` methods, and session memory, behind `POST /api/chat`
-- An MCP server in the same back-end that publishes the same tools over Streamable HTTP, behind a bearer token
+- A Spring Boot backend with an agent built on the `ChatClient`, `@Tool` methods, and session memory, behind `POST /api/chat`
+- An MCP server in the same backend that publishes the same tools over Streamable HTTP, behind a bearer token
 - An agent defined with the Mistral Agents SDK, served with `agents serve`, that calls the tools over MCP
-- A back-end client that opens a Mistral AI Studio session per conversation, selected by the `assistant.mode` property
+- A backend client that opens a Studio session per conversation, selected by the `assistant.mode` property
 
 Mistral features used:
 
 - Mistral Large 4, through the chat completions API in Spring AI
-- Mistral AI Studio agents and sessions
+- Studio agents and sessions
 - Mistral Agents SDK (`mistralai-agents`), with `RemoteMCP`, `agents chat`, `agents serve`, and `agents deploy`
 
 Other services:

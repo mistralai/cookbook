@@ -8,7 +8,7 @@ import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-/** The agent runs inside the back-end: Spring AI's ChatClient calls the model and the tools within the request. */
+/** The agent runs inside the backend: Spring AI's ChatClient calls the model and the tools within the request. */
 @Component
 @ConditionalOnProperty(name = "assistant.mode", havingValue = "chat-client", matchIfMissing = true)
 public class ChatClientAssistant implements Assistant {

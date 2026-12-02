@@ -16,14 +16,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * The agent runs in Mistral AI Studio: each conversation is a durable session there, and each message a turn.
- * The back-end starts the turn, then reads the session's events until the turn ends.
+ * The agent runs in Mistral Studio: each conversation is a durable session there, and each message a turn.
+ * The backend starts the turn, then reads the session's events until the turn ends.
  */
 @Component
 @ConditionalOnProperty(name = "assistant.mode", havingValue = "studio")
 public class StudioAssistant implements Assistant {
 
-    /** Where a conversation stands in AI Studio: its session, and how far its events were read. */
+    /** Where a conversation stands in Studio: its session, and how far its events were read. */
     private record Conversation(String sessionId, String cursor) {}
 
     private final RestClient http;
@@ -61,7 +61,7 @@ public class StudioAssistant implements Assistant {
             conversation = new Conversation(started.at("/agent_session/agent_session_id").asString(), null);
             turnId = started.at("/initial_turn/id").asString();
         } else {
-            // Next messages: a new turn in the same session; AI Studio keeps the history.
+            // Next messages: a new turn in the same session; Studio keeps the history.
             JsonNode turn = http.post().uri("/sessions/{id}/turn/start", conversation.sessionId())
                     .body(Map.of(
                             "idempotency_key", UUID.randomUUID().toString(),

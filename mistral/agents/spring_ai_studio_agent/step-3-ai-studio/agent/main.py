@@ -13,7 +13,7 @@ agent = agents.Agent(
     ),
     mcps={
         "documents": agents.RemoteMCP(
-            # The back-end's MCP server, as the worker that runs the agent reaches it.
+            # The backend's MCP server, as the worker that runs the agent reaches it.
             url=os.environ.get("DOCUMENTS_MCP_URL", "http://localhost:8080/mcp"),
             namespace="documents",
             # The NAME of the environment variable that holds "Bearer <token>", never the token itself.

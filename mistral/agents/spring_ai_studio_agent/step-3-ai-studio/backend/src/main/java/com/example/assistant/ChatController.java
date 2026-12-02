@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The API the front-end calls. Its contract stays the same through every step of the migration. */
+/** The API the client calls. Its contract stays the same through every step of the migration. */
 @RestController
 @RequestMapping("/api")
 public class ChatController {

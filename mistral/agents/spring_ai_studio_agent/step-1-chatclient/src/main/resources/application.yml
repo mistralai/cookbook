@@ -1,6 +1,9 @@
 spring:
   application:
     name: assistant
+  config:
+    # The cookbook's .env file, read as properties; variables set in the shell take precedence.
+    import: optional:file:../.env[.properties]
   ai:
     model:
       # Only the chat model is used.

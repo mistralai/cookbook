@@ -7,7 +7,7 @@ import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.stereotype.Component;
 
-/** The agent runs inside the back-end: Spring AI's ChatClient calls the model and the tools within the request. */
+/** The agent runs inside the backend: Spring AI's ChatClient calls the model and the tools within the request. */
 @Component
 public class ChatClientAssistant implements Assistant {
 

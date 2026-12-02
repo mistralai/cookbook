@@ -56,7 +56,7 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
         </dependency>
-        <!-- Step 3: the HTTP client that calls the agent in Mistral AI Studio -->
+        <!-- Step 3: the HTTP client that calls the agent in Mistral Studio -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-restclient</artifactId>

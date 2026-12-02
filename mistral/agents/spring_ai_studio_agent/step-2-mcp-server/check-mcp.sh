@@ -1,5 +1,9 @@
 #!/bin/sh
 # Calls the MCP server as an MCP client would: open a session, list the tools, call one.
+# Reads ASSISTANT_MCP_TOKEN from the cookbook's .env file, one folder up.
+set -a
+. "$(dirname "$0")/../.env"
+set +a
 MCP=${MCP_URL:-http://localhost:8080/mcp}
 H_AUTH="Authorization: Bearer $ASSISTANT_MCP_TOKEN"
 H_JSON="Content-Type: application/json"
