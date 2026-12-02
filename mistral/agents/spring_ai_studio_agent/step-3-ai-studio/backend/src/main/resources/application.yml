@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: assistant
+  config:
+    # The cookbook's .env file, read as properties; variables set in the shell take precedence.
+    import: optional:file:../../.env[.properties]
+  ai:
+    model:
+      # Only the chat model is used.
+      embedding: none
+      moderation: none
+      ocr: none
+    mistralai:
+      api-key: ${MISTRAL_API_KEY}
+      chat:
+        options:
+          model: mistral-large-4
+          temperature: 0.2
+    mcp:
+      server:
+        name: documents
+        version: 0.1.0
+        type: SYNC
+        protocol: STREAMABLE   # Streamable HTTP, served at /mcp
+
+assistant:
+  mcp:
+    token: ${ASSISTANT_MCP_TOKEN}
+  # Step 3: chat-client runs the agent in this backend; studio calls the agent in Mistral Studio.
+  mode: ${ASSISTANT_MODE:chat-client}
+  studio:
+    agent-name: documents-assistant
