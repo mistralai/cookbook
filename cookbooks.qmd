@@ -293,6 +293,14 @@ Exploring reasoning efforts.
 
 <div class="cookbook-path">mistral/reasoning/reasoning_modes.ipynb</div>
 
+### [malware_file_analyzer.ipynb](mistral/security/malware_file_analyzer.ipynb)
+
+**Category:** security, function calling
+
+Analyze files for malware via hash lookups on VirusTotal/MalwareBazaar/OTX and a Mistral function-calling verdict
+
+<div class="cookbook-path">mistral/security/malware_file_analyzer.ipynb</div>
+
 ## Third-party tools
 
 ### [adaptive_rag_mistral.ipynb](third_party/langchain/adaptive_rag_mistral.ipynb)
@@ -447,7 +455,7 @@ Langchain
 
 <div class="cookbook-path">third_party/langchain/langgraph_code_assistant_mistral.ipynb</div>
 
-### [langtrace_mistral.ipynb](third_party/langtrace/langtrace_mistral.ipynb)
+### langtrace_mistral.ipynb <span class="missing-cookbook">missing locally</span>
 
 **Category:** OTEL Observability
 
