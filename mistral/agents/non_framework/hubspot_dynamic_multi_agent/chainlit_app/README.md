@@ -38,7 +38,7 @@ pip install uv
 ### Setup
 1. Clone the repo:
 
-```python
+```bash
 git clone https://github.com/mistralai/cookbook.git
 cd cookbook/mistral/agents/non_framework/hubspot_dynamic_multi_agent
 uv sync

@@ -34,6 +34,7 @@ server_params = StdioServerParameters(
     env={
 "GITHUB_PERSONAL_ACCESS_TOKEN": os.environ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 }
+)
 ```
 hence you will to make sure that :
 1) you have docker on your computer.
