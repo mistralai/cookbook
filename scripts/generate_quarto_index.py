@@ -105,8 +105,6 @@ def parse_rows() -> list[dict[str, str]]:
             continue
         if not section or not line.startswith("|"):
             continue
-        if re.match(r"^\|\s*:?-+", line) or "Notebook" in line or "Tools" in line:
-            continue
 
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         if len(cells) < 3:
