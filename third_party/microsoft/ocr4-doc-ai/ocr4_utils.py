@@ -190,6 +190,23 @@ def extract_text(ocr_response: Mapping[str, Any]) -> str:
 
 
 
+def inline_ocr_markdown_tables(
+    markdown: str, tables: Iterable[Mapping[str, str]] | None,
+) -> str:
+    """Resolve standalone links to the Markdown tables returned with an OCR page."""
+    contents = {
+        table['id']: table['content'].strip()
+        for table in (tables or ())
+        if table.get('id') and (table.get('content') or '').strip()
+    }
+
+    def replace_reference(match: re.Match[str]) -> str:
+        table_id = match.group(1)
+        return contents.get(table_id) or f"`{table_id}` *(table returned separately by OCR)*"
+
+    return re.sub(r"(?m)^[ \t]*\[(tbl-\d+\.md)\]\(\1\)[ \t]*$", replace_reference, markdown)
+
+
 def parse_annotation(value: Any) -> dict[str, Any]:
     """Normalize an annotation returned as a dictionary or JSON string."""
     if isinstance(value, str):
