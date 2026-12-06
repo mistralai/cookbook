@@ -52,3 +52,45 @@ def test_missing_ocr_markdown_table_becomes_a_readable_reference(tables):
     assert inline_ocr_markdown_tables("[tbl-0.md](tbl-0.md)", tables) == (
         "`tbl-0.md` *(table returned separately by OCR)*"
     )
+
+
+def test_notebook_preview_resolves_table_reference_crossing_cutoff():
+    from ocr4_utils import inline_ocr_markdown_tables
+
+    notebook = json.loads((HERE / "nvidia_10q_ocr4_analysis.ipynb").read_text(encoding="utf-8"))
+    source = next(
+        "".join(cell["source"])
+        for cell in notebook["cells"]
+        if "Rendered markdown preview: first 1 500 characters" in "".join(cell["source"])
+    )
+    before = "A" * 1491
+    table = "| Symbol |\n| --- |\n| EXAM |"
+    page = {"markdown": f"{before}\n\n[tbl-0.md](tbl-0.md)\n\nLater text",
+            "tables": [{"id": "tbl-0.md", "content": table}]}
+    rendered = []
+    exec(source, {
+        "pages": [page],
+        "inline_ocr_markdown_tables": inline_ocr_markdown_tables,
+        "display": rendered.append,
+        "Markdown": str,
+    })
+
+    assert rendered == [f"### Page 1 — Markdown Preview\n\n{before}\n\n{table}\n\n*(truncated)*"]
+
+
+def test_preview_does_not_expand_table_after_cutoff():
+    from ocr4_utils import inline_ocr_markdown_tables
+
+    intro = "Intro\n"
+    page = f"{intro}[tbl-0.md](tbl-0.md)"
+    tables = [{"id": "tbl-0.md", "content": "| Table |"}]
+    assert inline_ocr_markdown_tables(page, tables, preview_chars=len(intro)) == intro
+
+
+def test_preview_does_not_turn_partial_inline_reference_into_standalone_table():
+    from ocr4_utils import inline_ocr_markdown_tables
+
+    reference = "[tbl-0.md](tbl-0.md)"
+    page = f"{reference} and more text"
+    tables = [{"id": "tbl-0.md", "content": "| Table |"}]
+    assert inline_ocr_markdown_tables(page, tables, preview_chars=len(reference)) == reference
