@@ -311,6 +311,14 @@ LLamaIndex
 
 <div class="cookbook-path">third_party/LlamaIndex/Adaptive_RAG.ipynb</div>
 
+### [Agents_Tools.ipynb](third_party/LlamaIndex/Agents_Tools.ipynb)
+
+**Category:** agent
+
+LLamaIndex
+
+<div class="cookbook-path">third_party/LlamaIndex/Agents_Tools.ipynb</div>
+
 ### [arize_phoenix_tracing.ipynb](third_party/Phoenix/arize_phoenix_tracing.ipynb)
 
 **Category:** tracing data
