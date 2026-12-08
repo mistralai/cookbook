@@ -5,6 +5,7 @@
 const CHUNK_MS = 200; // how much audio we buffer client-side before sending
 
 const startButton = document.getElementById("start-button");
+const recordingError = document.getElementById("recording-error");
 const transcriptEl = document.getElementById("transcript");
 const resultsEl = document.getElementById("results");
 
@@ -22,37 +23,62 @@ async function toggleRecording() {
 }
 
 async function startRecording() {
-  // Set up microphone capture and stream audio chunks to the server.
   startButton.disabled = true;
+  recordingError.textContent = "";
 
-  // The AudioContext (and its worklet module) only needs setting up once;
-  // it's reused across every later start/stop cycle.
-  if (!audioContext) {
-    audioContext = new AudioContext();
-    await audioContext.audioWorklet.addModule("audio-processor.js");
+  let context = audioContext;
+  let stream;
+  let source;
+  let captureNode;
+  let socket;
+
+  function releaseMicrophone() {
+    stream?.getTracks().forEach((track) => track.stop());
+    if (captureNode) {
+      captureNode.port.onmessage = null;
+      captureNode.disconnect();
+    }
+    source?.disconnect();
   }
-  if (audioContext.state === "suspended") {
-    await audioContext.resume();
+
+  try {
+    // Reuse the context only once its worklet module has loaded.
+    if (!context) {
+      context = new AudioContext();
+      await context.audioWorklet.addModule("audio-processor.js");
+      audioContext = context;
+    }
+    if (context.state === "suspended") {
+      await context.resume();
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    source = context.createMediaStreamSource(stream);
+    captureNode = new AudioWorkletNode(context, "pcm-capture-processor");
+    source.connect(captureNode);
+    socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  } catch (error) {
+    releaseMicrophone();
+    if (context && context !== audioContext) {
+      await context.close().catch(() => {});
+    }
+    recordingError.textContent = error?.name === "NotAllowedError"
+      ? "Microphone access was denied. Allow it in your browser settings, then click Start."
+      : "Could not start recording. Check your microphone and click Start to try again.";
+    startButton.disabled = false;
+    return;
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const source = audioContext.createMediaStreamSource(stream);
-  const captureNode = new AudioWorkletNode(audioContext, "pcm-capture-processor");
-  source.connect(captureNode);
-
-  // Buffer incoming audio quanta until we have CHUNK_MS worth, then send as
-  // one binary frame - sending every ~128-sample quantum individually would
-  // be hundreds of tiny websocket messages per second.
-  const samplesPerChunk = Math.floor((audioContext.sampleRate * CHUNK_MS) / 1000);
+  // Send ~200 ms of audio per binary frame instead of sending each quantum.
+  const samplesPerChunk = Math.floor((context.sampleRate * CHUNK_MS) / 1000);
   let buffered = [];
   let bufferedLength = 0;
 
-  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   socket.binaryType = "arraybuffer";
   ws = socket;
 
   socket.addEventListener("open", () => {
-    socket.send(JSON.stringify({ sample_rate: audioContext.sampleRate }));
+    socket.send(JSON.stringify({ sample_rate: context.sampleRate }));
     startButton.textContent = "Stop";
     startButton.disabled = false;
   });
@@ -61,11 +87,12 @@ async function startRecording() {
     renderMessage(JSON.parse(event.data));
   });
 
-  socket.addEventListener("close", () => {
-    stream.getTracks().forEach((t) => t.stop());
-    captureNode.disconnect();
-    source.disconnect();
-    if (ws === socket) ws = null;
+  socket.addEventListener("close", (event) => {
+    releaseMicrophone();
+    ws = null;
+    if (!event.wasClean) {
+      recordingError.textContent = "Connection lost. Check that the server is running, then click Start.";
+    }
     startButton.textContent = "Start";
     startButton.disabled = false;
   });
@@ -83,8 +110,8 @@ async function startRecording() {
       const chunk = mergeFloat32(buffered, bufferedLength);
       buffered = [];
       bufferedLength = 0;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(floatTo16BitPCM(chunk).buffer);
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(floatTo16BitPCM(chunk).buffer);
       }
     }
   };
