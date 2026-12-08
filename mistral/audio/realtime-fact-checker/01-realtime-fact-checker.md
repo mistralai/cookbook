@@ -450,6 +450,7 @@ To make this look nice, use [the `style.css` provided in the GitHub repo](https:
   <main>
     <section class="panel">
       <h2>Transcript</h2>
+      <div id="recording-error" role="alert"></div>
       <p id="transcript">(nothing yet - click Start and speak into your microphone)</p>
     </section>
 
@@ -488,6 +489,7 @@ start or stop recording.
 
 ```js
 const startButton = document.getElementById("start-button");
+const recordingError = document.getElementById("recording-error");
 const transcriptEl = document.getElementById("transcript");
 const resultsEl = document.getElementById("results");
 
@@ -505,48 +507,70 @@ async function toggleRecording() {
 }
 ```
 
-Set up microphone capture to stream audio chunks to the server.
-You'll buffer incoming audio quanta until you have `CHUNK_MS` worth,
-then send those all at once.
+Set up the microphone and audio worklet, then open a WebSocket.
+If setup fails or the connection drops, release the microphone and show a message
+so the user can try again. The first WebSocket message tells the server which
+sample rate to expect. The worklet delivers small batches of samples that we
+combine into a single binary frame about every 200 ms.
 
 ```js
 async function startRecording() {
   startButton.disabled = true;
+  recordingError.textContent = "";
 
-  if (!audioContext) {
-    audioContext = new AudioContext();
-    await audioContext.audioWorklet.addModule("audio-processor.js");
+  let context = audioContext;
+  let stream;
+  let source;
+  let captureNode;
+  let socket;
+
+  function releaseMicrophone() {
+    stream?.getTracks().forEach((track) => track.stop());
+    if (captureNode) {
+      captureNode.port.onmessage = null;
+      captureNode.disconnect();
+    }
+    source?.disconnect();
   }
-  if (audioContext.state === "suspended") {
-    await audioContext.resume();
+
+  try {
+    // Reuse the context only once its worklet module has loaded.
+    if (!context) {
+      context = new AudioContext();
+      await context.audioWorklet.addModule("audio-processor.js");
+      audioContext = context;
+    }
+    if (context.state === "suspended") {
+      await context.resume();
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    source = context.createMediaStreamSource(stream);
+    captureNode = new AudioWorkletNode(context, "pcm-capture-processor");
+    source.connect(captureNode);
+    socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  } catch (error) {
+    releaseMicrophone();
+    if (context && context !== audioContext) {
+      await context.close().catch(() => {});
+    }
+    recordingError.textContent = error?.name === "NotAllowedError"
+      ? "Microphone access was denied. Allow it in your browser settings, then click Start."
+      : "Could not start recording. Check your microphone and click Start to try again.";
+    startButton.disabled = false;
+    return;
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const source = audioContext.createMediaStreamSource(stream);
-  const captureNode = new AudioWorkletNode(audioContext, "pcm-capture-processor");
-  source.connect(captureNode);
-
-  const samplesPerChunk = Math.floor((audioContext.sampleRate * CHUNK_MS) / 1000);
+  // Send ~200 ms of audio per binary frame instead of sending each quantum.
+  const samplesPerChunk = Math.floor((context.sampleRate * CHUNK_MS) / 1000);
   let buffered = [];
   let bufferedLength = 0;
 
-  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   socket.binaryType = "arraybuffer";
   ws = socket;
-```
 
-Wire up three event listeners for this WebSocket session:
-* `"open"`: when the user clicks "Start", the session starts. Tell the server what
-  sample rate your microphone audio is using, and switch the button text to
-  "Stop".
-* `"message"`: whenever a message arrives, render it. It'll be either an
-updated transcript or a new fact-check verdict.
-* `"close"`: when the connection closes, release the microphone and reset the UI
-  back to its starting state
-
-```js
   socket.addEventListener("open", () => {
-    socket.send(JSON.stringify({ sample_rate: audioContext.sampleRate }));
+    socket.send(JSON.stringify({ sample_rate: context.sampleRate }));
     startButton.textContent = "Stop";
     startButton.disabled = false;
   });
@@ -555,35 +579,22 @@ updated transcript or a new fact-check verdict.
     renderMessage(JSON.parse(event.data));
   });
 
-  socket.addEventListener("close", () => {
-    stream.getTracks().forEach((t) => t.stop());
-    captureNode.disconnect();
-    source.disconnect();
-    if (ws === socket) ws = null;
+  socket.addEventListener("close", (event) => {
+    releaseMicrophone();
+    ws = null;
+    if (!event.wasClean) {
+      recordingError.textContent = "Connection lost. Check that the server is running, then click Start.";
+    }
     startButton.textContent = "Start";
     startButton.disabled = false;
   });
-```
 
-Closing the WebSocket is all `stopRecording()` needs to do directly. That
-triggers the `close` listener you just wrote above, which handles the
-actual cleanup (releasing the microphone, resetting the button).
-
-```js
-function stopRecording() {
-  if (!ws) return;
-  ws.close(); // triggers the "close" listener above, which does the actual cleanup
-}
-```
-Finally, attach an event listener to your `AudioWorkletNode`.
-`audio-processor.js` posts a message here every audio "quantum" (a fixed
-batch of ~128 samples, delivered many times per second) with the
-microphone's raw audio for that instant. Each piece gets appended
-to buffered below. Once there's `CHUNK_MS` worth, they're stitched into
-one array, converted to the PCM format the server expects, and sent -
-then the buffer resets to start collecting the next chunk.
-
-```js
+  // audio-processor.js posts a message here every audio "quantum" (a fixed
+  // batch of ~128 samples, delivered many times per second) with the
+  // microphone's raw audio for that instant. Each piece gets appended
+  // to buffered below. Once there's CHUNK_MS worth, they're stitched into
+  // one array, converted to the PCM format the server expects, and sent -
+  // then the buffer resets to start collecting the next chunk.
   captureNode.port.onmessage = (event) => {
     buffered.push(event.data);
     bufferedLength += event.data.length;
@@ -591,14 +602,18 @@ then the buffer resets to start collecting the next chunk.
       const chunk = mergeFloat32(buffered, bufferedLength);
       buffered = [];
       bufferedLength = 0;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(floatTo16BitPCM(chunk).buffer);
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(floatTo16BitPCM(chunk).buffer);
       }
     }
   };
 }
-```
 
+function stopRecording() {
+  if (!ws) return;
+  ws.close(); // triggers the "close" listener above, which does the actual cleanup
+}
+```
 
 Every message from the server is one of two things: a live transcript
 update, or a fact-check verdict.
