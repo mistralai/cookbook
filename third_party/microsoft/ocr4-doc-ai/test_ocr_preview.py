@@ -55,28 +55,17 @@ def test_missing_ocr_markdown_table_becomes_a_readable_reference(tables):
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
-def test_notebook_preview_resolves_table_reference_crossing_cutoff(newline):
+def test_preview_resolves_table_reference_crossing_cutoff(newline):
     from ocr4_utils import inline_ocr_markdown_tables
 
-    notebook = json.loads((HERE / "nvidia_10q_ocr4_analysis.ipynb").read_text(encoding="utf-8"))
-    source = next(
-        "".join(cell["source"])
-        for cell in notebook["cells"]
-        if "Rendered markdown preview: first 1 500 characters" in "".join(cell["source"])
-    )
     before = "A" * 1491
     table = "| Symbol |\n| --- |\n| EXAM |"
-    page = {"markdown": f"{before}{newline}{newline}[tbl-0.md](tbl-0.md){newline}{newline}Later text",
-            "tables": [{"id": "tbl-0.md", "content": table}]}
-    rendered = []
-    exec(source, {
-        "pages": [page],
-        "inline_ocr_markdown_tables": inline_ocr_markdown_tables,
-        "display": rendered.append,
-        "Markdown": str,
-    })
+    markdown = f"{before}{newline}{newline}[tbl-0.md](tbl-0.md){newline}{newline}Later text"
+    tables = [{"id": "tbl-0.md", "content": table}]
 
-    assert rendered == [f"### Page 1 — Markdown Preview\n\n{before}{newline}{newline}{table}\n\n*(truncated)*"]
+    preview = inline_ocr_markdown_tables(markdown, tables, preview_chars=1500)
+
+    assert preview == f"{before}{newline}{newline}{table}"
 
 
 def test_preview_does_not_expand_table_after_cutoff():
