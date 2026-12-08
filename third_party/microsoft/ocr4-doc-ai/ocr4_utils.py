@@ -190,7 +190,7 @@ def extract_text(ocr_response: Mapping[str, Any]) -> str:
 
 
 
-_TABLE_REFERENCE = re.compile(r"(?m)^[ \t]*\[(tbl-\d+\.md)\]\(\1\)[ \t]*$")
+_TABLE_REFERENCE = re.compile(r"(?m)^[ \t]*\[(tbl-\d+\.md)\]\(\1\)[ \t]*(?=\r?$)")
 
 
 def inline_ocr_markdown_tables(
@@ -203,6 +203,8 @@ def inline_ocr_markdown_tables(
         line_end = markdown.find('\n', preview_chars)
         if line_end == -1:
             line_end = len(markdown)
+        if line_end > line_start and markdown[line_end - 1] == '\r':
+            line_end -= 1
         if line_start < preview_chars < line_end:
             if _TABLE_REFERENCE.fullmatch(markdown, line_start, line_end):
                 preview_chars = line_end
