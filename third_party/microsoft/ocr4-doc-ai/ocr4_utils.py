@@ -190,6 +190,43 @@ def extract_text(ocr_response: Mapping[str, Any]) -> str:
 
 
 
+_TABLE_REFERENCE = re.compile(r"(?m)^[ \t]*\[(tbl-\d+\.md)\]\(\1\)[ \t]*(?=\r?$)")
+
+
+def inline_ocr_markdown_tables(
+    markdown: str, tables: Iterable[Mapping[str, str]] | None, *, preview_chars: int | None = None,
+) -> str:
+    """Resolve standalone OCR table links, keeping a preview's last reference intact."""
+    trailing_text = ''
+    if preview_chars is not None and preview_chars < len(markdown):
+        line_start = markdown.rfind('\n', 0, preview_chars) + 1
+        line_end = markdown.find('\n', preview_chars)
+        if line_end == -1:
+            line_end = len(markdown)
+        if line_end > line_start and markdown[line_end - 1] == '\r':
+            line_end -= 1
+        if line_start < preview_chars < line_end:
+            if _TABLE_REFERENCE.fullmatch(markdown, line_start, line_end):
+                preview_chars = line_end
+            else:
+                # Slicing an inline link can otherwise make it look like a standalone line.
+                trailing_text = markdown[line_start:preview_chars]
+                preview_chars = line_start
+        markdown = markdown[:preview_chars]
+
+    contents = {
+        table['id']: table['content'].strip()
+        for table in (tables or ())
+        if table.get('id') and (table.get('content') or '').strip()
+    }
+
+    def replace_reference(match: re.Match[str]) -> str:
+        table_id = match.group(1)
+        return contents.get(table_id) or f"`{table_id}` *(table returned separately by OCR)*"
+
+    return _TABLE_REFERENCE.sub(replace_reference, markdown) + trailing_text
+
+
 def parse_annotation(value: Any) -> dict[str, Any]:
     """Normalize an annotation returned as a dictionary or JSON string."""
     if isinstance(value, str):
