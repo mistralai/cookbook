@@ -43,6 +43,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [linear-summarization/README.md](mistral/workflows/linear-summarization/README.md) | workflows, connectors, summarization | Summarize a week of Linear issues with a workflow that reads Linear and writes a weekly summary |
 | [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.md) | agents, MCP, function calling, Java | Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK |
 | [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb) | reasoning | Exploring reasoning efforts. |
+| [openai_request_preflight.ipynb](mistral/function_calling/openai_request_preflight.ipynb) | function calling, tokenization | Validate OpenAI-format requests and count prompt tokens offline with mistral-common before calling the API |
 
 ## Third Party Tools
 
