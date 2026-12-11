@@ -447,7 +447,7 @@ Langchain
 
 <div class="cookbook-path">third_party/langchain/langgraph_code_assistant_mistral.ipynb</div>
 
-### [langtrace_mistral.ipynb](third_party/langtrace/langtrace_mistral.ipynb)
+### langtrace_mistral.ipynb <span class="missing-cookbook">missing locally</span>
 
 **Category:** OTEL Observability
 
@@ -702,3 +702,11 @@ MetaGPT.
 Kong
 
 <div class="cookbook-path">third_party/Kong/mistral_with_kong_ai_gateway.ipynb</div>
+
+### [hydradb_graph_memory.ipynb](third_party/HydraDB/hydradb_graph_memory.ipynb)
+
+**Category:** graph, memory, function calling
+
+HydraDB
+
+<div class="cookbook-path">third_party/HydraDB/hydradb_graph_memory.ipynb</div>

@@ -100,6 +100,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [Mistral OCR with Gradio](third_party/gradio/MistralOCR.md)                                                           | OCR                             | Gradio     |
 | [prompt_optimization.ipynb](third_party/metagpt/prompt_optimization.ipynb))                                           | Prompting                       | MetaGPT.   |
 | [Use Mistral with Kong AI Gateway](third_party/Kong/mistral_with_kong_ai_gateway.ipynb)                               | AI gateway                      | Kong       |
+| [hydradb_graph_memory.ipynb](third_party/HydraDB/hydradb_graph_memory.ipynb)                                          | graph, memory, function calling | HydraDB    |
 
 ## Submission Guidelines:
 
