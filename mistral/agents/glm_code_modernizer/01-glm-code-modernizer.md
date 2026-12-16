@@ -1,6 +1,6 @@
 # Modernize legacy Python code with GLM
 
-Use the `zai-glm-5-2` (GLM) model and the GitHub connector to read outdated Python code from a repository and produce modernized versions.
+Use the `zai-glm-5-3` (GLM) model and the GitHub connector to read outdated Python code from a repository and produce modernized versions.
 
 > **API status:** Agents use `client.beta.agents`. Conversations use `client.beta.conversations`. These are **beta** endpoints and may change.
 
@@ -139,7 +139,7 @@ Add the following inside `main` after the auth step, wrapped in a `try`/`finally
         agent = await client.beta.agents.create_async(
             name="code_modernizer",
             description="Reads legacy Python files from GitHub and produces modernized versions",
-            model="zai-glm-5-2",
+            model="zai-glm-5-3",
             instructions=(
                 "You are an expert Python developer who modernizes legacy code.\n\n"
                 "IMPORTANT: You MUST use the GitHub connector to read each file's "
@@ -179,7 +179,7 @@ Add the following inside `main` after the auth step, wrapped in a `try`/`finally
 
 Two things to note:
 
-- **Model**: `zai-glm-5-2` is a code-generation model designed for producing and transforming code.
+- **Model**: `zai-glm-5-3` is a code-generation model designed for producing and transforming code.
 - **Connector**: `"github_app"` references the built-in GitHub connector by name. The agent uses it to read repository files server-side.
 
 ---
@@ -418,7 +418,7 @@ async def main() -> None:
         agent = await client.beta.agents.create_async(
             name="code_modernizer",
             description="Reads legacy Python files from GitHub and produces modernized versions",
-            model="zai-glm-5-2",
+            model="zai-glm-5-3",
             instructions=(
                 "You are an expert Python developer who modernizes legacy code.\n\n"
                 "IMPORTANT: You MUST use the GitHub connector to read each file's "
@@ -518,11 +518,11 @@ This cookbook demonstrated how to combine GLM's code generation with the GitHub 
 
 **What you built:**
 - A code modernizer that reads outdated Python files from GitHub and produces modernized versions
-- An agent that pairs GLM (`zai-glm-5-2`) with the GitHub connector for server-side file access
+- An agent that pairs GLM (`zai-glm-5-3`) with the GitHub connector for server-side file access
 - A pipeline that extracts code blocks from the model response and saves them locally
 
 **Mistral features used:**
-- Agents API (beta) with the `zai-glm-5-2` model
+- Agents API (beta) with the `zai-glm-5-3` model
 - Conversations API (beta) for server-side tool execution
 - GitHub connector (`github_app`) with OAuth authentication
 - Extended timeout (`timeout_ms`) for long code generation

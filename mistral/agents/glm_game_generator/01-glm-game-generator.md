@@ -1,6 +1,6 @@
 # Generate a playable mini game with GLM
 
-Use the `zai-glm-5-2` (GLM) model through the Mistral API to generate a complete, playable HTML5 dungeon crawler from a single prompt, then automatically review and fix common game mechanic issues.
+Use the `zai-glm-5-3` (GLM) model through the Mistral API to generate a complete, playable HTML5 dungeon crawler from a single prompt, then automatically review and fix common game mechanic issues.
 
 ---
 
@@ -203,7 +203,7 @@ def extract_html(text: str) -> str:
 def generate_game(system_prompt: str, user_prompt: str) -> str:
     """Call GLM to generate a game and return the extracted HTML."""
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -226,7 +226,7 @@ This step sends the HTML to `mistral-medium-latest` for a two-part review that c
 This uses two models for different strengths:
 
 - **`mistral-medium-latest`** reviews the code. It traces execution paths for runtime errors and follows game logic end-to-end for correctness.
-- **`zai-glm-5-2`** (GLM) fixes the code. It's the same model that generated the game, so it understands the codebase.
+- **`zai-glm-5-3`** (GLM) fixes the code. It's the same model that generated the game, so it understands the codebase.
 
 Add the `review_game` and `fix_game` functions above `main`:
 
@@ -305,7 +305,7 @@ def fix_game(html_content: str, issues: str) -> str:
         "Return the complete fixed HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",
@@ -345,7 +345,7 @@ def edit_game(html_content: str, user_feedback: str) -> str:
         "Return the complete updated HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",
@@ -646,7 +646,7 @@ def extract_html(text: str) -> str:
 def generate_game(system_prompt: str, user_prompt: str) -> str:
     """Call GLM to generate a game and return the extracted HTML."""
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -729,7 +729,7 @@ def fix_game(html_content: str, issues: str) -> str:
         "Return the complete fixed HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",
@@ -758,7 +758,7 @@ def edit_game(html_content: str, user_feedback: str) -> str:
         "Return the complete updated HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",
@@ -859,7 +859,7 @@ This cookbook demonstrated how to use GLM as a code-generation engine with autom
 - A local HTTP server that serves the generated game without browser security restrictions
 
 **Mistral features used:**
-- Chat completions API with the `zai-glm-5-2` model for code generation
+- Chat completions API with the `zai-glm-5-3` model for code generation
 - Chat completions API with `mistral-medium-latest` for code review
 - System and user message roles for structured prompting
 - Extended timeout (`timeout_ms` and `httpx.Timeout`) for long code generation
