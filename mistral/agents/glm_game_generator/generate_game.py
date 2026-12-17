@@ -108,7 +108,7 @@ def extract_html(text: str) -> str:
 def generate_game(system_prompt: str, user_prompt: str) -> str:
     """Call GLM to generate a game and return the extracted HTML."""
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -191,7 +191,7 @@ def fix_game(html_content: str, issues: str) -> str:
         "Return the complete fixed HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",
@@ -220,7 +220,7 @@ def edit_game(html_content: str, user_feedback: str) -> str:
         "Return the complete updated HTML file inside a single ```html code fence."
     )
     response = client.chat.complete(
-        model="zai-glm-5-2",
+        model="zai-glm-5-3",
         messages=[
             {
                 "role": "system",

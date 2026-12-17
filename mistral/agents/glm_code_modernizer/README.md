@@ -1,6 +1,6 @@
 # Modernize legacy Python code with GLM
 
-Use the `zai-glm-5-2` (GLM) model and the GitHub connector to read outdated Python code from a repository and produce modernized versions.
+Use the `zai-glm-5-3` (GLM) model and the GitHub connector to read outdated Python code from a repository and produce modernized versions.
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ To modernize files from a different repository, change `GITHUB_REPO` and `GITHUB
 
 ## 1. Understand the approach
 
-GLM (`zai-glm-5-2`) is a code-generation model available through the Mistral API. In this cookbook, you pair it with the GitHub connector (`github_app`) to read legacy Python files from a repository and produce modernized versions.
+GLM (`zai-glm-5-3`) is a code-generation model available through the Mistral API. In this cookbook, you pair it with the GitHub connector (`github_app`) to read legacy Python files from a repository and produce modernized versions.
 
 The workflow is:
 
@@ -101,7 +101,7 @@ You built a code modernizer that reads legacy Python files from GitHub and produ
 
 **Mistral features used:**
 
-- Agents API (beta) with the `zai-glm-5-2` model
+- Agents API (beta) with the `zai-glm-5-3` model
 - Conversations API (beta) for server-side tool execution
 - GitHub connector (`github_app`) for repository file access
 - Extended timeout (`timeout_ms`) for long code generation

@@ -61,7 +61,7 @@ async def main() -> None:
         agent = await client.beta.agents.create_async(
             name="code_modernizer",
             description="Reads legacy Python files from GitHub and produces modernized versions",
-            model="zai-glm-5-2",
+            model="zai-glm-5-3",
             instructions=(
                 "You are an expert Python developer who modernizes legacy code.\n\n"
                 "IMPORTANT: You MUST use the GitHub connector to read each file's "

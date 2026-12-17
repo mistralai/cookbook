@@ -1,6 +1,6 @@
 # Generate a playable mini game with GLM
 
-Use the `zai-glm-5-2` (GLM) model through the Mistral API to generate a complete, playable HTML5 dungeon crawler game from a single prompt.
+Use the `zai-glm-5-3` (GLM) model through the Mistral API to generate a complete, playable HTML5 dungeon crawler game from a single prompt.
 
 ## Prerequisites
 
@@ -81,13 +81,13 @@ Change `GAME_DESCRIPTION` in `generate_game.py` to generate a different game. Se
 
 ## Summary
 
-- Sent a structured prompt to GLM (`zai-glm-5-2`) requesting a self-contained HTML game
+- Sent a structured prompt to GLM (`zai-glm-5-3`) requesting a self-contained HTML game
 - Reviewed the output with `mistral-medium-latest` and auto-fixed broken mechanics
 - Served the output on localhost and opened it in a browser
 
 **Mistral features used:**
 
-- Chat completions API with the `zai-glm-5-2` model for code generation
+- Chat completions API with the `zai-glm-5-3` model for code generation
 - Chat completions API with `mistral-medium-latest` for code review
 - System and user message roles for structured prompting
 - Extended timeout (`timeout_ms` and `httpx.Timeout`) for long code generation
