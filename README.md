@@ -43,6 +43,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [linear-summarization/README.md](mistral/workflows/linear-summarization/README.md) | workflows, connectors, summarization | Summarize a week of Linear issues with a workflow that reads Linear and writes a weekly summary |
 | [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.md) | agents, MCP, function calling, Java | Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK |
 | [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb) | reasoning | Exploring reasoning efforts. |
+| [avian_magnetoreception.ipynb](mistral/quantum/avian_magnetoreception.ipynb) | reasoning, science | Mistral designs a Trotterized radical-pair circuit for the avian "quantum compass", runs it on a simulator against pre-recorded IBM quantum hardware data, and judges whether a quantum computer is actually needed |
 
 ## Third Party Tools
 
