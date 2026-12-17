@@ -32,20 +32,23 @@ load_dotenv()
 
 EMBEDDING_MODEL = "mistral-embed"
 CHAT_MODEL = "mistral-medium-3.5"
-TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-2602"
+TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-3"
 
 # Below this cosine similarity, a claim is treated as unrelated to anything we know.
 MATCH_THRESHOLD = 0.5
 
 # The source of truth. In a real-world scenario, you'd probably want to source facts in advance anyway.
 FACTS = [
-    "Earth's days are getting longer, as our planet's rotation is slowly decreasing by about 1.8 seconds per century",
+    "From 720 BC to AD 2015, Earth's mean solar day lengthened by an average of 1.8 milliseconds per century "
+    "(Stephenson et al., https://doi.org/10.1098/rspa.2016.0404).",
     "Newborn babies can see some intense colors, especially red",
     "France is slightly larger than Spain in total area - about 551,500 km², compared to 505,400 km² for Spain",
     "The Great Wall of China is not visible to the naked eye from the Moon",
     "An octopus has three hearts: two pump blood through the gills, and one pumps it through the rest of the body",
     "The capital of New York State is Albany",
-    "Noodles originated in China"
+    "Noodles originated in China",
+    "La tour Eiffel a été construite pour l'Exposition universelle de 1889, à Paris",
+    "Botanisch gesehen ist die Banane eine Beere"
 ]
 
 SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+")
@@ -124,8 +127,9 @@ async def judge_assertion(assertion: str, fact: str) -> dict:
                     'If you use "unknown", don\'t mention the irrelevant known fact in your reasoning. '
                     'Never say "the known fact" or "the context" in your reasoning, since the reader '
                     'won\'t know what that means - when the known fact confirms or denies the claim. '
-                    'If the known fact does relate to the claim, mention the known fact!'
+                    'If the known fact does relate to the claim, mention the known fact! '
                     "You're then free to elaborate on the fact based on your own knowledge."
+                    " Write the reasoning in the same language as the claim, even if the known fact is in another language."
                 )
             },
             {"role": "user", "content": f"Claim: {assertion}\n\nKnown fact: {fact}"},

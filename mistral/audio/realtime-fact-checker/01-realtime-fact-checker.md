@@ -112,7 +112,7 @@ Set the names of the models you wish to use.
 ```py
 EMBEDDING_MODEL = "mistral-embed"
 CHAT_MODEL = "mistral-medium-3.5"
-TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-2602"
+TRANSCRIPTION_MODEL = "voxtral-mini-transcribe-realtime-3"
 ```
 
 Choose a threshold for [cosine similarity](https://www.ibm.com/think/topics/cosine-similarity).
@@ -156,13 +156,16 @@ for speed, you'd probably want to source such facts in advance.
 
 ```py
 FACTS = [
-    "Earth's days are getting longer, as our planet's rotation is slowly decreasing by about 1.8 seconds per century",
+    "From 720 BC to AD 2015, Earth's mean solar day lengthened by an average of 1.8 milliseconds per century "
+    "(Stephenson et al., https://doi.org/10.1098/rspa.2016.0404).",
     "Newborn babies can see some intense colors, especially red",
     "France is slightly larger than Spain in total area - about 551,500 km², compared to 505,400 km² for Spain",
     "The Great Wall of China is not visible to the naked eye from the Moon",
     "An octopus has three hearts: two pump blood through the gills, and one pumps it through the rest of the body",
     "The capital of New York State is Albany",
-    "Noodles originated in China"
+    "Noodles originated in China",
+    "La tour Eiffel a été construite pour l'Exposition universelle de 1889, à Paris",
+    "Botanisch gesehen ist die Banane eine Beere"
 ]
 ```
 
@@ -245,8 +248,9 @@ async def judge_assertion(assertion: str, fact: str) -> dict:
                     'If you use "unknown", don\'t mention the irrelevant known fact in your reasoning. '
                     'Never say "the known fact" or "the context" in your reasoning, since the reader '
                     'won\'t know what that means - when the known fact confirms or denies the claim. '
-                    'If the known fact does relate to the claim, mention the known fact!'
+                    'If the known fact does relate to the claim, mention the known fact! '
                     "You're then free to elaborate on the fact based on your own knowledge."
+                    " Write the reasoning in the same language as the claim, even if the known fact is in another language."
                 )
             },
             {"role": "user", "content": f"Claim: {assertion}\n\nKnown fact: {fact}"},
@@ -473,7 +477,7 @@ updated transcription or a new fact-check for you to display.
 Open up the `app.js` file you made earlier and add the following code.
 
 Change this constant to buffer more or less audio. Lower values mean less latency,
-but can also cause some audio to get lost. 
+but can also cause some audio to get lost.
 ```js
 const CHUNK_MS = 200; // how much audio buffered client-side before sending
 ```
@@ -685,6 +689,11 @@ Try some things with contradict your facts:
 * Spain is larger than France
 * Newborn babies see in black and white
 
+Try another language. A claim doesn't need to be in the same language as the fact it matches:
+* La pieuvre a deux cœurs
+* La torre Eiffel se construyó para la Exposición Universal de 1900
+* A banana is technically a berry
+
 Try a few things that don't relate to any of your facts, or statements whose
 truthiness is more ambiguous. What happens? You can play with `MATCH_THRESHOLD`
 to make matches more or less strict.
@@ -707,7 +716,7 @@ the live transcript and each verdict in a little web UI.
   it arrives
 
 **Mistral features used**
-- Real-time audio transcription (`voxtral-mini-transcribe-realtime-2602`)
+- Real-time audio transcription (`voxtral-mini-transcribe-realtime-3`)
 - Chat Completions API (`mistral-medium-3.5`)
 - Embeddings API (`mistral-embed`)
 
