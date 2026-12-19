@@ -285,6 +285,14 @@ Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run
 
 <div class="cookbook-path">mistral/agents/spring_ai_studio_agent/README.md</div>
 
+### [battle_training_mcp/README.md](mistral/agents/battle_training_mcp/README.md)
+
+**Category:** agents, MCP, code generation
+
+Connect Mistral AI to the battle.training Streamable HTTP MCP server to generate, validate, and locally benchmark deterministic Season 3 bot controllers.
+
+<div class="cookbook-path">mistral/agents/battle_training_mcp/README.md</div>
+
 ### [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb)
 
 **Category:** reasoning
