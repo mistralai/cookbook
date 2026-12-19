@@ -42,6 +42,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [code-modernization/README.md](mistral/workflows/code-modernization/README.md) | workflows, agents, code generation | Modernize legacy files with a workflow that runs per-file sub-workflows and pauses for human review |
 | [linear-summarization/README.md](mistral/workflows/linear-summarization/README.md) | workflows, connectors, summarization | Summarize a week of Linear issues with a workflow that reads Linear and writes a weekly summary |
 | [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.md) | agents, MCP, function calling, Java | Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK |
+| [battle_training_mcp/README.md](mistral/agents/battle_training_mcp/README.md) | agents, MCP, code generation | Connect Mistral AI (Codestral / Mistral Large) to the battle.training Streamable HTTP MCP server to generate, validate, and locally benchmark Season 3 bot controllers |
 | [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb) | reasoning | Exploring reasoning efforts. |
 
 ## Third Party Tools
