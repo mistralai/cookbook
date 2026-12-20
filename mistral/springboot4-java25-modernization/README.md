@@ -165,6 +165,8 @@ Check the application and the hook first, so that any later failure comes from t
 
 ### Step 1: Check the starting point
 
+The sample application starts from Spring Boot 3.5.16 on purpose. Some of its libraries, such as Tomcat and Jackson, have known vulnerabilities that the migration removes, so run this version only on your computer.
+
 The sample application has two small APIs. `/api/parcels` splits a list of items into parcels of at most three items. `/api/carriers` stores carriers in an in-memory H2 database with Hibernate, and caches their names with Caffeine. Run its tests:
 
 ```bash
