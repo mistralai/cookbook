@@ -1,0 +1,19 @@
+# Vibe reads the project's hooks from this file, in trusted folders only. On Windows, it runs them in Git Bash.
+
+# After each edit of a .java file or a pom.xml: compile the main and test code.
+[[hooks]]
+name = "verify-maven-compile"
+type = "post_tool"
+match = "re:edit|write_file"
+command = "VERIFY_GOAL=test-compile ./.vibe/hooks/verify-maven.sh"
+timeout = 300.0
+description = "Compile sample-app after each Java or POM edit."
+
+# When the java-migrator agent ends its turn: run the tests.
+[[hooks]]
+name = "verify-maven-test"
+type = "post_agent"
+match = "java-migrator"
+command = "VERIFY_GOAL=test ./.vibe/hooks/verify-maven.sh"
+timeout = 300.0
+description = "Run the tests of sample-app before the agent's answer is accepted."

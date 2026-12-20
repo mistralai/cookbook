@@ -1,0 +1,6 @@
+# Declares the agent to Vibe. Its prompt is .vibe/prompts/java-migrator.md.
+agent_type = "agent"
+display_name = "Java migrator"
+description = "Migrates a Spring Boot 3.x / Java 21 application to Spring Boot 4.x / Java 25, one phase at a time."
+system_prompt_id = "java-migrator"
+enabled_skills = ["spring-boot-4-migration", "java-25-modernization"]

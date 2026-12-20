@@ -42,6 +42,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [code-modernization/README.md](mistral/workflows/code-modernization/README.md) | workflows, agents, code generation | Modernize legacy files with a workflow that runs per-file sub-workflows and pauses for human review |
 | [linear-summarization/README.md](mistral/workflows/linear-summarization/README.md) | workflows, connectors, summarization | Summarize a week of Linear issues with a workflow that reads Linear and writes a weekly summary |
 | [spring_ai_studio_agent/README.md](mistral/agents/spring_ai_studio_agent/README.md) | agents, MCP, function calling, Java | Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run it in Mistral AI Studio with the Mistral Agents SDK |
+| [springboot4-java25-modernization/README.md](mistral/springboot4-java25-modernization/README.md) | workflows, agents, code modernization, Java | Migrate a Spring Boot 3 / Java 21 application to Spring Boot 4 / Java 25 with a Mistral Vibe agent, skills, and a Maven hook that checks each edit |
 | [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb) | reasoning | Exploring reasoning efforts. |
 
 ## Third Party Tools
