@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: parcels
+  cache:
+    type: caffeine
+    cache-names: carriers
+    caffeine:
+      spec: maximumSize=100,expireAfterWrite=10m
+  jackson:
+    serialization:
+      # Dates are ISO-8601 strings in the API, such as "2026-03-02".
+      write-dates-as-timestamps: false
+  jpa:
+    open-in-view: false

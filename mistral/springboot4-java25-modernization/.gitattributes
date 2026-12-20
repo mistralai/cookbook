@@ -1,0 +1,2 @@
+# Git Bash can't run a script that has Windows line endings.
+.vibe/** text eol=lf
