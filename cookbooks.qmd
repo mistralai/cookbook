@@ -293,6 +293,14 @@ Exploring reasoning efforts.
 
 <div class="cookbook-path">mistral/reasoning/reasoning_modes.ipynb</div>
 
+### [grounded_web_learning_mcp.ipynb](mistral/rag/grounded_web_learning_mcp.ipynb)
+
+**Category:** RAG, MCP, security
+
+Grounded webpage QA with SSRF-safe extraction, numbered `[n]` citations, and optional MCP exposure.
+
+<div class="cookbook-path">mistral/rag/grounded_web_learning_mcp.ipynb</div>
+
 ## Third-party tools
 
 ### [adaptive_rag_mistral.ipynb](third_party/langchain/adaptive_rag_mistral.ipynb)
