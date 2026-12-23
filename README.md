@@ -98,6 +98,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [Monitor a Mistral support agent with Sentry](third_party/Sentry/sentry_mistral_observability.md)                     | Tracing, Observability          | Sentry     |
 | [Mistral and MLflow Tracing](third_party/MLflow/mistral-mlflow-tracing.ipynb)                                         | Tracing, Observability          | MLflow     |
 | [Mistral OCR with Gradio](third_party/gradio/MistralOCR.md)                                                           | OCR                             | Gradio     |
+| [green_vibe_audit.md](third_party/Green_Vibe/green_vibe_audit.md)                                                           | agent, green coding, RGESN      | Green Vibe (INR) |
 | [prompt_optimization.ipynb](third_party/metagpt/prompt_optimization.ipynb))                                           | Prompting                       | MetaGPT.   |
 | [Use Mistral with Kong AI Gateway](third_party/Kong/mistral_with_kong_ai_gateway.ipynb)                               | AI gateway                      | Kong       |
 
