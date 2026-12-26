@@ -300,7 +300,7 @@ from argparse import ArgumentParser
 from collections.abc import Sequence
 
 import pydantic
-from mistralai import Mistral
+from mistralai.client import Mistral
 from mistralai.extra.workflows.connector_auth import (
     ConnectorAuthTaskState,
     execute_with_connector_auth_async,

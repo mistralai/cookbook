@@ -55,7 +55,7 @@ Create GitHub personal access tokens in your [GitHub developer settings](https:/
 
 ```python
 import os
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
 ```
@@ -151,7 +151,7 @@ Name: my_github
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -199,7 +199,7 @@ Credentials can be stored at three scopes:
 ```python
 import asyncio
 import os
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -274,7 +274,7 @@ Credentials 'github-pat-limited' saved successfully
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -313,7 +313,7 @@ curl -X GET "${BASE_URL}/v1/connectors/my_github/user/credentials" \
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -375,7 +375,7 @@ curl -X POST "${BASE_URL}/v1/connectors/my_github/call_tool" \
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -440,7 +440,7 @@ MISTRAL_API_KEY=your-mistral-api-key
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -471,7 +471,7 @@ curl -X GET "${BASE_URL}/v1/connectors/outlook_calendar" \
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -510,7 +510,7 @@ Auth type: oauth2
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -561,7 +561,7 @@ curl -X GET "${BASE_URL}/v1/connectors/outlook_calendar/auth_url?credentials_nam
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -595,7 +595,7 @@ asyncio.run(main())
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -642,7 +642,7 @@ To change which account is used when `credentials_name` is omitted, update `is_d
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
@@ -677,7 +677,7 @@ asyncio.run(main())
 
 ```python
 import asyncio
-from mistralai import Mistral
+from mistralai.client import Mistral
 
 client = Mistral(api_key="your-api-key")
 
