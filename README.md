@@ -25,13 +25,13 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [shieldstral_policy_moderation.ipynb](mistral/moderation/shieldstral_policy_moderation.ipynb) | moderation | Policy-based content moderation with Shieldstral, Mistral's open-weights safety classifier |
 | [document_understanding.ipynb](mistral/ocr/document_understanding.ipynb) | OCR, function calling | Document Understanding and Tool Usage with OCR |
 | [batch_ocr.ipynb](mistral/ocr/batch_ocr.ipynb) | OCR, batch | Using OCR to extract text data from datasets. |
-| [structured_ocr.ipynb](mistral/ocr/structured_ocr.ipynb) | OCR, structured outputs | Extracting structured outputs from documents. |
+| [data_extraction.ipynb](mistral/ocr/data_extraction.ipynb) | OCR, structured outputs | Extract structured data from documents with OCR annotations. |
 | [sts_demo.py](mistral/audio/sts_demo.py) | chat, tts | STT -> LLM -> TTS Demo. |
 | [online_evaluation.ipynb](mistral/observability/online_evaluation.ipynb) | observability, evaluation, LLM As a Judge | Score production traffic continuously with LLM judges (scorers and live evals) |
 | [build_evaluation_datasets.ipynb](mistral/observability/build_evaluation_datasets.ipynb) | observability, datasets, evaluation | Build evaluation datasets from records, JSONL files, and production spans, and run an offline evaluation on them |
 | [offline_evaluation_and_optimization.ipynb](mistral/observability/offline_evaluation_and_optimization.ipynb) | observability, evaluation, LLM As a Judge, optimization | Evaluate an assistant offline with a code scorer and an LLM judge, compare runs, and optimize its system prompt with the Evaluation SDK |
 | [Custom MCP Server](mistral/lechat_custom_mcp_server/custom-mcp-server.md) | MCP, connectors | Build a custom MCP server (tic-tac-toe) and connect it to Vibe |
-| [Object Detection](mistral/image_understanding/bbox_getstarted.ipybn) | Vision | Object detection with mistral models. |
+| [Object Detection](mistral/image_understanding/bbox_getstarted.ipynb) | Vision | Object detection with mistral models. |
 | [01-build-a-database-advisor-agent.ipynb](mistral/connectors/01-build-a-database-advisor-agent.ipynb) | connectors, agents | Build an agent that compares databases using their source code via the DeepWiki connector |
 | [02-build-a-quickstart-generator.ipynb](mistral/connectors/02-build-a-quickstart-generator.ipynb) | connectors, agents, web search | Build a quickstart generator that improves with each tool added — web search, connectors, and both combined |
 | [01-glm-game-generator.md](mistral/agents/glm_game_generator/01-glm-game-generator.md) | agents, code generation | Generate a playable HTML5 game from a text description using GLM, with automated review and fix loop |
