@@ -85,6 +85,7 @@ public class TokenUsageMetricsFilter implements GlobalFilter, Ordered {
                 .addKeyValue("status", status)
                 .addKeyValue("durationMs", nanos / 1_000_000)
                 .addKeyValue("totalTokens", usage == null ? 0 : usage.totalTokens())
+                .addKeyValue("upstreamId", GatewayExchange.upstreamId(exchange))
                 .log("request completed");
     }
 

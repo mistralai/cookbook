@@ -216,6 +216,27 @@ class AiGatewayIntegrationTests {
         assertThat(output.getAll()).doesNotContain("private question", "test-key", "test-mistral-key");
     }
 
+    @Test
+    void keepsHeadersOfTheUpstreamToItself(CapturedOutput output) {
+        mistral.stubFor(post(CHAT).willReturn(okJson(completion(1, 1))
+                .withHeader("Set-Cookie", "__cf_bm=secret; Domain=mistral.ai")
+                .withHeader("mistral-correlation-id", "correlation-1")
+                .withHeader("x-kong-request-id", "kong-1")
+                .withHeader("x-ratelimit-limit-tokens-minute", "2000000")
+                .withHeader("X-RateLimit-Remaining", "1999")
+                .withHeader("Server", "cloudflare")
+                .withHeader("Cache-Control", "no-store")));
+
+        HttpHeaders headers = send("low", chat(null, "Hello")).expectStatus().isOk()
+                .expectBody().returnResult().getResponseHeaders();
+
+        assertThat(headers.headerNames()).map(String::toLowerCase).containsExactlyInAnyOrder(
+                "content-type", "transfer-encoding", "cache-control", "x-request-id", "x-ratelimit-remaining");
+        assertThat(headers.get("X-RateLimit-Remaining")).hasSize(1).doesNotContain("1999");
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(output.getOut())
+                .contains("\"upstreamId\":\"correlation-1\""));
+    }
+
     // Quotas
 
     @Test

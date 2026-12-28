@@ -27,6 +27,7 @@ public final class GatewayExchange {
     private static final String REQUEST_ID = GatewayExchange.class.getName() + ".requestId";
     private static final String TEAM = GatewayExchange.class.getName() + ".team";
     private static final String MODEL = GatewayExchange.class.getName() + ".model";
+    private static final String UPSTREAM_ID = GatewayExchange.class.getName() + ".upstreamId";
 
     private GatewayExchange() {}
 
@@ -54,5 +55,14 @@ public final class GatewayExchange {
 
     static void model(ServerWebExchange exchange, String model) {
         exchange.getAttributes().put(MODEL, model);
+    }
+
+    /** The ID that the upstream gave to the call, or an empty string if it did not answer. */
+    static String upstreamId(ServerWebExchange exchange) {
+        return exchange.getAttributeOrDefault(UPSTREAM_ID, "");
+    }
+
+    static void upstreamId(ServerWebExchange exchange, String upstreamId) {
+        exchange.getAttributes().put(UPSTREAM_ID, upstreamId);
     }
 }

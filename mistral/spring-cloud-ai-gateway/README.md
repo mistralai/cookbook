@@ -59,7 +59,7 @@ The order matters. Authentication comes before the quotas, because a quota belon
 | [`application.yml`](gateway-app/src/main/resources/application.yml) | Teams, quotas, models, prices, timeouts |
 | [`GatewayProperties.java`](gateway-app/src/main/java/com/example/aigateway/config/GatewayProperties.java) | The same configuration, typed and validated at startup |
 | [`RoutesConfig.java`](gateway-app/src/main/java/com/example/aigateway/config/RoutesConfig.java) | The route, its circuit breaker and its time limit |
-| [`filter/`](gateway-app/src/main/java/com/example/aigateway/filter) | The six filters, and what they share: `GatewayExchange` (order and headers), `TeamQuotas`, `UsageReader`, `ErrorResponses` |
+| [`filter/`](gateway-app/src/main/java/com/example/aigateway/filter) | The six filters, and what they share: `GatewayExchange` (order and headers), `TeamQuotas`, `UsageReader`, `ErrorResponses`. `UpstreamResponseHeadersFilter` cleans the response headers |
 | [`FallbackController.java`](gateway-app/src/main/java/com/example/aigateway/controller/FallbackController.java) | JSON errors when the upstream fails |
 | [`AiGatewayIntegrationTests.java`](gateway-app/src/test/java/com/example/aigateway/AiGatewayIntegrationTests.java) | The whole gateway against a mock of the Mistral API |
 
@@ -132,7 +132,7 @@ Resilience4j adds its own time limiter, with a default of one second, too short 
 
 ### What the logs contain
 
-The logs are JSON lines with the request ID, the team, the model, the status, the duration and the token count. They never contain a prompt, a key or an `Authorization` header, and a test checks it. Three details keep it that way:
+The logs are JSON lines with the request ID, the team, the model, the status, the duration, the token count, and the ID given by Mistral. They never contain a prompt, a key or an `Authorization` header, and a test checks it. Three details keep it that way:
 
 - An ID received in `X-Request-Id` is replaced if it has unusual characters, so that a client cannot forge log lines.
 - The JSON parser quotes its input in its error messages, so these errors are not logged.
@@ -140,11 +140,17 @@ The logs are JSON lines with the request ID, the team, the model, the status, th
 
 Keep Netty's `wiretap` off, and do not set `reactor.netty` to `DEBUG` in production: both print headers.
 
+### Response headers
+
+The responses of the Mistral API carry headers that describe its infrastructure: cookies of its CDN, IDs of its proxies, and the quotas of the whole account. `UpstreamResponseHeadersFilter` forwards only what a client needs to read the body or to retry, such as `Content-Type` and `Retry-After`. It is an allowlist, so a new header does not leak.
+
+The value of `mistral-correlation-id` goes to the logs as `upstreamId`. Give it to Mistral's support when you report a problem.
+
 ### Limits of the masking
 
 Masking uses regular expressions on `messages[*].content`: email addresses, and phone numbers in international, North American and French formats. It misses names, postal addresses, other national formats, and anything in an image or in tool call arguments. It is a safety net, not an anonymization tool.
 
-Other endpoints under `/v1` are forwarded with the same authentication, quotas and allowlist, but their fields, such as `prompt` or `input`, are not masked. Requests with a body must be JSON and name an allowed model, so file uploads are refused. `GET` requests go through: with a shared Mistral key, a team can list the files of another one. To expose chat completions only, set `ai-gateway.upstream.path` to `/v1/chat/completions`.
+Other endpoints under `/v1` are forwarded with the same authentication, quotas and allowlist, but their fields, such as `prompt` or `input`, are not masked. Requests with a body must be JSON and name an allowed model, so file uploads are refused with a `415`. `GET` requests go through: with a shared Mistral key, a team can list the files of another one. To expose chat completions only, set `ai-gateway.upstream.path` to `/v1/chat/completions`.
 
 ## Quickstart (Local)
 
@@ -161,7 +167,7 @@ Run the tests. They use a mock server, and need neither an API key nor access to
 mvn clean test
 ```
 
-The build ends with `Tests run: 20, Failures: 0, Errors: 0` and `BUILD SUCCESS`. Then start the gateway:
+The build ends with `Tests run: 21, Failures: 0, Errors: 0` and `BUILD SUCCESS`. Then start the gateway:
 
 ```bash
 export MISTRAL_API_KEY=your-mistral-api-key
