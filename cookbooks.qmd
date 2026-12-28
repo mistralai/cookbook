@@ -285,6 +285,14 @@ Build an agent with Spring AI's ChatClient, publish its tools over MCP, then run
 
 <div class="cookbook-path">mistral/agents/spring_ai_studio_agent/README.md</div>
 
+### [spring-cloud-ai-gateway/README.md](mistral/spring-cloud-ai-gateway/README.qmd)
+
+**Category:** architecture, gateway, FinOps, rate limiting, Java
+
+Build an AI gateway with Spring Cloud Gateway in front of the Mistral API: team keys, request and token quotas shared through Redis, PII masking, model routing, and a Grafana cost dashboard
+
+<div class="cookbook-path">mistral/spring-cloud-ai-gateway/README.md</div>
+
 ### [Reasoning Modes](mistral/reasoning/reasoning_modes.ipynb)
 
 **Category:** reasoning
