@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: ai-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # One target per instance of the gateway
+      - targets: ["host.docker.internal:8080"]

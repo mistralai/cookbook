@@ -1,0 +1,98 @@
+server:
+  port: 8080
+  # Only this machine can connect: the demo keys are public, and the Actuator has no authentication.
+  # Set SERVER_ADDRESS=0.0.0.0 to open the gateway, once both are taken care of.
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: ai-gateway
+  http:
+    codecs:
+      # Largest request body the gateway accepts. Prompts easily exceed the 256 KB default.
+      max-in-memory-size: 4MB
+  reactor:
+    # Restores the request ID in the logging context, whichever thread runs the request.
+    context-propagation: auto
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 5000 # milliseconds
+            response-timeout: 60s # until the response headers arrive; a stream can last longer
+          # Do not reveal internal addresses to the upstream.
+          x-forwarded:
+            enabled: false
+          forwarded:
+            enabled: false
+
+ai-gateway:
+  upstream:
+    # The only endpoint exposed. All the teams share one Mistral account, so a wider path, such as /v1/**,
+    # would let a team read the files of another.
+    path: /v1/chat/completions
+    base-url: ${MISTRAL_BASE_URL:https://api.mistral.ai}
+    # No default on purpose: without a key, the gateway refuses to start.
+    api-key: ${MISTRAL_API_KEY}
+
+  quotas:
+    # memory: each instance counts on its own. redis: all the instances share the same quotas.
+    store: ${QUOTA_STORE:memory}
+    redis-url: ${REDIS_URL:redis://localhost:6379}
+    # When Redis does not answer. false: refuse the requests (503). true: let them through, without any quota.
+    allow-when-unavailable: false
+
+  # Demo keys, for local use only. Override them through the environment.
+  teams:
+    team-alpha:
+      api-key: ${TEAM_ALPHA_KEY:alpha-secret-key}
+      requests-per-minute: 5
+      tokens-per-minute: 10000
+    team-beta:
+      api-key: ${TEAM_BETA_KEY:beta-secret-key}
+      requests-per-minute: 20
+      tokens-per-minute: 50000
+
+  routing:
+    # X-Complexity header -> model
+    complexity:
+      low: mistral-small-latest
+      high: mistral-large-latest
+    # false: a model named in the body wins over X-Complexity. true: X-Complexity always wins.
+    override-explicit-model: false
+
+  allowed-models:
+    - mistral-small-latest
+    - mistral-large-latest
+    - mistral-5-flash
+
+  # Indicative list prices, in USD per million tokens, read on 2026-12-28 from
+  # https://docs.mistral.ai/inference/pricing. Check them before you rely on the cost metric.
+  pricing:
+    mistral-small-latest:
+      input: 0.15
+      output: 0.60
+    mistral-large-latest:
+      input: 0.70
+      output: 2.10
+    mistral-5-flash:
+      input: 0.21
+      output: 0.60
+
+  circuit-breaker:
+    sliding-window-size: 20
+    minimum-calls: 10
+    failure-rate-threshold: 50 # percent
+    open-duration: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+
+logging:
+  structured:
+    format:
+      console: logstash # one JSON object per line
