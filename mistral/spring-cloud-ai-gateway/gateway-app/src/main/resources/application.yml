@@ -29,7 +29,9 @@ spring:
 
 ai-gateway:
   upstream:
-    path: /v1/**
+    # The only endpoint exposed. All the teams share one Mistral account, so a wider path, such as /v1/**,
+    # would let a team read the files of another.
+    path: /v1/chat/completions
     base-url: ${MISTRAL_BASE_URL:https://api.mistral.ai}
     # No default on purpose: without a key, the gateway refuses to start.
     api-key: ${MISTRAL_API_KEY}

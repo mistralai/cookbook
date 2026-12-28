@@ -4,7 +4,7 @@ Put a gateway in front of the Mistral API to control who calls it, with which mo
 
 *Bertrand Peyredieu, [@Bertpey](https://github.com/Bertpey), Independent*
 
-The gateway exposes the same API as `https://api.mistral.ai`. Applications change their base URL and send a team key instead of a Mistral API key. For each request, the gateway:
+The gateway exposes the chat completions endpoint of `https://api.mistral.ai`, with the same requests and responses. Applications change their base URL and send a team key instead of a Mistral API key. For each request, the gateway:
 
 - gives it an ID, authenticates the team, and checks its quotas in requests and in tokens
 - masks email addresses and phone numbers in the messages, chooses the model, and checks it against an allowlist
@@ -164,12 +164,12 @@ The value of `mistral-correlation-id` goes to the logs as `upstreamId`. Give it 
 
 Masking uses regular expressions on `messages[*].content`: email addresses, and phone numbers in international, North American and French formats. It misses names, postal addresses, other national formats, and anything in an image or in tool call arguments. It is a safety net, not an anonymization tool.
 
-Other endpoints under `/v1` are forwarded with the same authentication, quotas and allowlist, but their fields, such as `prompt` or `input`, are not masked. Requests with a body must be JSON and name an allowed model, so file uploads are refused with a `415`.
+If you expose other endpoints, their fields, such as `prompt` or `input`, are not masked. Requests with a body must be JSON and name an allowed model, so file uploads are refused with a `415`.
 
 ### Security defaults
 
 - **Local only.** The gateway listens on `127.0.0.1`, because its demo keys are public and its Actuator has no authentication. Set `SERVER_ADDRESS=0.0.0.0` to open it. The containers are bound to `127.0.0.1` too, and have no password.
-- **A shared account.** All the teams use the same Mistral account. The gateway refuses `DELETE`, so that a team cannot delete the files or the models of another. `GET` requests go through, so a team can still read the files of another. To expose chat completions only, set `ai-gateway.upstream.path` to `/v1/chat/completions`.
+- **One endpoint.** Only `/v1/chat/completions` is open, and the rest gets a `404`. All the teams use the same Mistral account: with `/v1/**`, a team could read the files of another. `ai-gateway.upstream.path` sets the path. The gateway refuses `DELETE` on any path.
 - **Little to read.** The Actuator exposes `health` and `prometheus` only. The metrics contain the names of the teams and their costs.
 - **Errors without details.** The client gets a code and a request ID. The cause is in the logs.
 
@@ -188,7 +188,7 @@ Run the tests. They use a mock server, and need neither an API key nor access to
 mvn clean test
 ```
 
-The build ends with `Tests run: 27, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The three tests of the Redis quotas start a container, and are skipped if Docker is not running. Then start the gateway:
+The build ends with `Tests run: 30, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The three tests of the Redis quotas start a container, and are skipped if Docker is not running. Then start the gateway:
 
 ```bash
 export MISTRAL_API_KEY=your-mistral-api-key
@@ -359,7 +359,6 @@ Prometheus extrapolates `increase` from its samples, so small numbers are not ex
 - [ ] **Keep the versions up to date.** An open source line of Spring Boot is supported for about a year. Check the [support dates](https://spring.io/projects/spring-boot#support), and scan the dependencies in your CI.
 - [ ] **Replace the shared keys with OAuth2.** Use `spring-boot-starter-security-oauth2-resource-server` to validate JWTs from Keycloak or Entra ID, and read the team from a claim instead of `X-Team-Id`. `InternalAuthFilter` is the only filter to change. If you keep the keys, store hashes of them rather than their values.
 - [ ] **Secure Redis.** Set `QUOTA_STORE=redis` on every instance, with a password and TLS in the URL: `rediss://:password@host:6380`. Run a replica, since the gateway refuses requests without Redis.
-- [ ] **Expose only the endpoints you need**, with `ai-gateway.upstream.path`.
 - [ ] **Add a fallback model.** When the circuit breaker opens, `FallbackController` can call a model hosted on vLLM or Ollama, through their OpenAI-compatible API, instead of returning an error. Map the model names, and tell the client which model answered.
 - [ ] **Get the secrets from a vault.** Load `MISTRAL_API_KEY` from HashiCorp Vault or AWS Secrets Manager, with Spring Cloud Vault or Spring Cloud AWS, and plan its rotation.
 - [ ] **Isolate the Actuator.** It has no authentication here. Set `management.server.port` to a port that only Prometheus can reach, and give Grafana real accounts.

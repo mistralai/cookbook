@@ -4,7 +4,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
@@ -37,6 +36,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -368,20 +368,23 @@ class AiGatewayIntegrationTests {
                 .expectHeader().valueEquals(HttpHeaders.RETRY_AFTER, "7");
     }
 
-    @Test
-    void forwardsRequestsWithoutBody() {
-        mistral.stubFor(get("/v1/models").willReturn(okJson("{\"object\":\"list\",\"data\":[]}")));
-        client.get().uri("/v1/models")
+    // Exposed endpoints
+
+    @ParameterizedTest
+    @CsvSource({"GET, /v1/files", "GET, /v1/models", "DELETE, /v1/files/some-file", "GET, /v1/chat/completions/../files"})
+    void exposesNothingButChatCompletions(String method, String path) {
+        client.method(HttpMethod.valueOf(method)).uri(path)
                 .header("X-Team-Id", "team-test")
                 .header("X-Internal-Api-Key", "test-key")
                 .exchange()
-                .expectStatus().isOk()
-                .expectBody().jsonPath("$.object").isEqualTo("list");
+                .expectStatus().isNotFound();
+        mistral.verify(0, anyRequestedFor(anyUrl()));
     }
 
+    /** Matters if the path is widened: the teams share one account. */
     @Test
-    void refusesToDeleteWhatBelongsToTheSharedAccount() {
-        client.delete().uri("/v1/files/some-file")
+    void neverForwardsDelete() {
+        client.delete().uri(CHAT)
                 .header("X-Team-Id", "team-test")
                 .header("X-Internal-Api-Key", "test-key")
                 .exchange()
