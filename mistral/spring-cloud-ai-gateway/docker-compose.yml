@@ -1,0 +1,22 @@
+# Optional companions of the gateway. The gateway itself runs on the host, on port 8080.
+#
+#   docker compose up -d                          Prometheus only
+#   docker compose --profile distributed up -d    Prometheus and Redis
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      # Docker Desktop defines this name; Linux needs it spelled out.
+      - "host.docker.internal:host-gateway"
+
+  # Not used by the code as it stands: a starting point for distributed quotas.
+  # See "Going to Production" in the README.
+  redis:
+    image: redis:8.12.2-trixie
+    profiles: ["distributed"]
+    ports:
+      - "127.0.0.1:6379:6379"
