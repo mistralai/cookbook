@@ -1,8 +1,12 @@
 # Optional companions of the gateway. The gateway itself runs on the host, on port 8080.
-#
-#   docker compose up -d                          Prometheus only
-#   docker compose --profile distributed up -d    Prometheus and Redis
+# Every port is bound to 127.0.0.1: nothing here has a password.
 services:
+  # Shared quotas, used when the gateway starts with QUOTA_STORE=redis
+  redis:
+    image: redis:8.12.2-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+
   prometheus:
     image: prom/prometheus:v3.17.0
     ports:
@@ -13,10 +17,21 @@ services:
       # Docker Desktop defines this name; Linux needs it spelled out.
       - "host.docker.internal:host-gateway"
 
-  # Not used by the code as it stands: a starting point for distributed quotas.
-  # See "Going to Production" in the README.
-  redis:
-    image: redis:8.12.2-trixie
-    profiles: ["distributed"]
+  grafana:
+    image: grafana/grafana:13.4.1
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Opens without a login, read-only
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      # Without this, the default admin/admin account still works through the API.
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/ai-gateway.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus

@@ -1,6 +1,7 @@
 package com.example.aigateway;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -324,7 +325,8 @@ class AiGatewayIntegrationTests {
     void exposesMetricsToPrometheus() {
         send("low", chat(null, "Hello")).expectStatus().isOk();
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
-                client.get().uri("/actuator/prometheus").exchange()
+                client.mutate().codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(1024 * 1024)).build()
+                        .get().uri("/actuator/prometheus").exchange()
                         .expectStatus().isOk()
                         .expectBody(String.class)
                         .value(body -> assertThat(body).contains(
@@ -375,6 +377,17 @@ class AiGatewayIntegrationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody().jsonPath("$.object").isEqualTo("list");
+    }
+
+    @Test
+    void refusesToDeleteWhatBelongsToTheSharedAccount() {
+        client.delete().uri("/v1/files/some-file")
+                .header("X-Team-Id", "team-test")
+                .header("X-Internal-Api-Key", "test-key")
+                .exchange()
+                .expectStatus().isEqualTo(405)
+                .expectBody().jsonPath("$.code").isEqualTo("method_not_allowed");
+        mistral.verify(0, anyRequestedFor(anyUrl()));
     }
 
     // Helpers

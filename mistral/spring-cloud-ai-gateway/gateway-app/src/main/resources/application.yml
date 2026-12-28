@@ -1,5 +1,8 @@
 server:
   port: 8080
+  # Only this machine can connect: the demo keys are public, and the Actuator has no authentication.
+  # Set SERVER_ADDRESS=0.0.0.0 to open the gateway, once both are taken care of.
+  address: 127.0.0.1
 
 spring:
   application:
@@ -30,6 +33,13 @@ ai-gateway:
     base-url: ${MISTRAL_BASE_URL:https://api.mistral.ai}
     # No default on purpose: without a key, the gateway refuses to start.
     api-key: ${MISTRAL_API_KEY}
+
+  quotas:
+    # memory: each instance counts on its own. redis: all the instances share the same quotas.
+    store: ${QUOTA_STORE:memory}
+    redis-url: ${REDIS_URL:redis://localhost:6379}
+    # When Redis does not answer. false: refuse the requests (503). true: let them through, without any quota.
+    allow-when-unavailable: false
 
   # Demo keys, for local use only. Override them through the environment.
   teams:

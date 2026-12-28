@@ -4,6 +4,7 @@ import com.example.aigateway.config.GatewayProperties;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.nio.ByteBuffer;
+import java.util.List;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,22 @@ public class TokenUsageMetricsFilter implements GlobalFilter, Ordered {
         this.quotas = quotas;
         this.meters = meters;
         this.json = json;
+
+        startCountersAtZero();
+    }
+
+    /** Prometheus cannot see the first increase of a counter that did not exist before, such as the first 429. */
+    private void startCountersAtZero() {
+        meters.counter(REQUESTS, "team", "unknown", "model", "none", "status", "401");
+        for (String team : properties.teams().keySet()) {
+            meters.counter(REQUESTS, "team", team, "model", "none", "status", "429");
+            for (String model : properties.allowedModels()) {
+                meters.counter(REQUESTS, "team", team, "model", model, "status", "200");
+                for (String counter : List.of(PROMPT_TOKENS, COMPLETION_TOKENS, COST, USAGE_MISSING)) {
+                    meters.counter(counter, "team", team, "model", model);
+                }
+            }
+        }
     }
 
     @Override
@@ -98,8 +115,11 @@ public class TokenUsageMetricsFilter implements GlobalFilter, Ordered {
                     .increment(pricing.cost(usage.promptTokens(), usage.completionTokens()));
         }
         if (usage.totalTokens() > 0) {
-            // The tokens are already spent, so the bucket may go below zero. The team then waits for it to recover.
-            quotas.of(team).tokens().consumeIgnoringRateLimits(usage.totalTokens());
+            // The client already has its response: nothing waits for this call, which only reports its failure.
+            quotas.chargeTokens(team, usage.totalTokens()).contextCapture().subscribe(done -> {}, error ->
+                    log.atError().addKeyValue("team", team).addKeyValue("totalTokens", usage.totalTokens())
+                            .addKeyValue("cause", error.getClass().getSimpleName())
+                            .log("tokens not charged to the quota"));
         }
     }
 

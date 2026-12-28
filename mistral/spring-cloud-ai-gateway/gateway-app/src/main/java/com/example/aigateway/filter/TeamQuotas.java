@@ -1,36 +1,37 @@
 package com.example.aigateway.filter;
 
 import com.example.aigateway.config.GatewayProperties;
-import io.github.bucket4j.Bucket;
+import io.github.bucket4j.Bandwidth;
+import io.github.bucket4j.ConsumptionProbe;
+import io.github.bucket4j.EstimationProbe;
 import java.time.Duration;
-import java.util.Map;
-import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
 
-/** Two in-memory buckets per team: RateLimitFilter checks them, TokenUsageMetricsFilter charges the tokens. */
-@Component
-class TeamQuotas {
+/**
+ * Two buckets per team, one for the requests and one for the tokens: RateLimitFilter checks them,
+ * TokenUsageMetricsFilter charges the tokens. The property {@code ai-gateway.quotas.store} chooses where they live.
+ */
+interface TeamQuotas {
 
-    record Quota(Bucket requests, Bucket tokens) {}
+    /** Tells if some token budget is left, without using any. */
+    Mono<EstimationProbe> checkTokens(String team);
 
-    private final Map<String, Quota> quotas;
+    /** Uses one request slot, if there is one. */
+    Mono<ConsumptionProbe> takeRequest(String team);
 
-    TeamQuotas(GatewayProperties properties) {
-        this.quotas = properties.teams().entrySet().stream().collect(Collectors.toUnmodifiableMap(
-                Map.Entry::getKey,
-                team -> new Quota(
-                        perMinute(team.getValue().requestsPerMinute()),
-                        perMinute(team.getValue().tokensPerMinute()))));
+    /** The tokens are already spent, so the bucket may go below zero. The team then waits for it to recover. */
+    Mono<Void> chargeTokens(String team, long tokens);
+
+    static Bandwidth requestLimit(GatewayProperties.Team team) {
+        return perMinute(team.requestsPerMinute());
     }
 
-    Quota of(String team) {
-        return quotas.get(team);
+    static Bandwidth tokenLimit(GatewayProperties.Team team) {
+        return perMinute(team.tokensPerMinute());
     }
 
     /** Refills continuously: with 5 per minute, one slot comes back every 12 seconds. */
-    private static Bucket perMinute(long capacity) {
-        return Bucket.builder()
-                .addLimit(limit -> limit.capacity(capacity).refillGreedy(capacity, Duration.ofMinutes(1)))
-                .build();
+    private static Bandwidth perMinute(long capacity) {
+        return Bandwidth.builder().capacity(capacity).refillGreedy(capacity, Duration.ofMinutes(1)).build();
     }
 }

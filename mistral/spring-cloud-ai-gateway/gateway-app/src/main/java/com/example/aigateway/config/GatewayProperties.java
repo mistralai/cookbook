@@ -21,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("ai-gateway")
 public record GatewayProperties(
         @NotNull @Valid Upstream upstream,
+        @NotNull @Valid Quotas quotas,
         @NotEmpty Map<String, @Valid Team> teams,
         @NotNull @Valid Routing routing,
         @NotEmpty Set<String> allowedModels,
@@ -49,6 +50,17 @@ public record GatewayProperties(
         @Override
         public String toString() {
             return "Upstream[path=" + path + ", baseUrl=" + baseUrl + "]";
+        }
+    }
+
+    public record Quotas(@NotNull Store store, @NotNull URI redisUrl, boolean allowWhenUnavailable) {
+
+        public enum Store { MEMORY, REDIS }
+
+        /** Leaves the URL out: it can hold the password of Redis. */
+        @Override
+        public String toString() {
+            return "Quotas[store=" + store + ", allowWhenUnavailable=" + allowWhenUnavailable + "]";
         }
     }
 

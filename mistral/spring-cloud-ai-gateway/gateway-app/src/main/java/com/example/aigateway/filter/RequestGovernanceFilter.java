@@ -63,6 +63,11 @@ public class RequestGovernanceFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        // All the teams share one Mistral account: without this, one could delete the files or the models of another.
+        if (exchange.getRequest().getMethod() == HttpMethod.DELETE) {
+            return errors.reject(exchange, HttpStatus.METHOD_NOT_ALLOWED, "method_not_allowed",
+                    "The gateway does not forward DELETE requests.");
+        }
         if (!WITH_BODY.contains(exchange.getRequest().getMethod())) {
             return chain.filter(exchange);
         }
