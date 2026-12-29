@@ -100,6 +100,7 @@ For the full Mistral documentation, visit [docs.mistral.ai](https://docs.mistral
 | [Mistral OCR with Gradio](third_party/gradio/MistralOCR.md)                                                           | OCR                             | Gradio     |
 | [prompt_optimization.ipynb](third_party/metagpt/prompt_optimization.ipynb))                                           | Prompting                       | MetaGPT.   |
 | [Use Mistral with Kong AI Gateway](third_party/Kong/mistral_with_kong_ai_gateway.ipynb)                               | AI gateway                      | Kong       |
+| [Keep coverage intact when shortening an MCP tool result for Mistral](third_party/Bitpont/compact_partial_mcp_results.ipynb) | Tool calling, tokenization | Bitpont |
 
 ## Submission Guidelines:
 
