@@ -443,7 +443,7 @@ Or with `npm start` if you have `tsx` installed as a dev dependency.
 
 ## Complete script
 
-For reference, here is the full script with all steps combined. You can also view the complete project [on GitHub](https://github.com/mistralai/cookbook/mistral/connectors/quickstart-generator-typescript).
+For reference, here is the full script with all steps combined. You can also view the complete project [on GitHub](https://github.com/mistralai/cookbook/tree/main/mistral/connectors/quickstart-generator-typescript).
 
 ```typescript
 import "dotenv/config";
