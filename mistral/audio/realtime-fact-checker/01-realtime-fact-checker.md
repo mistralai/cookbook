@@ -197,7 +197,10 @@ def split_into_sentences(text: str) -> list[str]:
 
 def extract_complete_sentences(buffer: str, already_processed: int) -> tuple[list[str], int]:
     sentences = split_into_sentences(buffer)
-    complete = sentences if buffer.rstrip()[-1:] in ".!?" else sentences[:-1]
+    # A delta ending in "1." can still continue with "8 milliseconds".
+    possible_decimal = buffer.endswith(".") and buffer[-2:-1].isdecimal()
+    ends_sentence = buffer.rstrip().endswith((".", "!", "?")) and not possible_decimal
+    complete = sentences if ends_sentence else sentences[:-1]
     return complete[already_processed:], len(complete)
 ```
 
