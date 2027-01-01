@@ -119,6 +119,8 @@ jobs:
             // ── Close issues for files that are now clean ──────────────────────
             for (const [filePath, issue] of Object.entries(issueByFile)) {
               if (staleFilePaths.has(filePath)) continue;
+              // Archived examples were not scanned. Leave their issues for manual review.
+              if (filePath.startsWith('mistral/deprecated_cookbooks/')) continue;
 
               await github.rest.issues.createComment({
                 owner, repo,

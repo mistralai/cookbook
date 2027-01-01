@@ -754,8 +754,12 @@ def scan_directory(
     ref_content: dict[str, str],
 ) -> list[dict]:
     results: list[dict] = []
+    archive = directory / "deprecated_cookbooks"
     for path in sorted(directory.rglob("*")):
         if any(part in _SKIP_DIRS for part in path.parts):
+            continue
+        # A scan rooted at the archive itself should still work.
+        if archive in path.parents:
             continue
         if path.suffix.lower() not in _SCAN_EXTS or not path.is_file():
             continue
