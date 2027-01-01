@@ -167,10 +167,12 @@ def main() -> None:
                     try:
                         with open(split_pdf_path, 'wb') as split_pdf_file:
                             pdf_writer.write(split_pdf_file)
-                            base64_pdf = encode_pdf_to_base64(split_pdf_path)
-                            logger.info(f"Part {i+1} processed successfully")
-                            response = send_to_api(base64_pdf, args.endpoint, args.api_key, args.model_name)
-                            logger.info(f"API response: {response}")
+
+                        # Encode only after the file is closed, so that all of it is on disk
+                        base64_pdf = encode_pdf_to_base64(split_pdf_path)
+                        logger.info(f"Part {i+1} processed successfully")
+                        response = send_to_api(base64_pdf, args.endpoint, args.api_key, args.model_name)
+                        logger.info(f"API response: {response}")
                     except Exception as e:
                         logger.error(f"Error processing part {i+1}: {e}")
                     finally:
