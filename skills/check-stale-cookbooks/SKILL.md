@@ -24,10 +24,13 @@ export MISTRAL_API_KEY=your-api-key
 
 ## Commands
 
-**Scan all cookbooks with LLM analysis (recommended):**
+**Scan active cookbooks with LLM analysis (recommended):**
 ```bash
 python skills/check-stale-cookbooks/check_stale.py --dir mistral --use-llm
 ```
+
+The scan skips the `deprecated_cookbooks/` directory directly under the scan root.
+Use `--dir mistral/deprecated_cookbooks` or `--file` to check archived examples explicitly.
 
 **Scan a single file:**
 ```bash
@@ -177,7 +180,7 @@ This works in Python files, notebook code cells, and code blocks in Markdown.
 - **Weekly** on Monday at 9am UTC
 - **Manually** via `workflow_dispatch`
 
-For each file with issues, it creates a GitHub issue (if one doesn't already exist) with a `stale-cookbook` label. When a previously stale file is clean on the next run, the action comments on and closes the existing issue.
+For each file with issues, it creates a GitHub issue (if one doesn't already exist) with a `stale-cookbook` label. When a previously stale file is clean on the next run, the action comments on and closes the existing issue. Existing issues for archived examples stay open for manual review.
 
 Required secret in the repository: `MISTRAL_API_KEY`.
 
